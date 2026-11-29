@@ -4136,9 +4136,9 @@ camelcase@^6.3.0:
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
 caniuse-lite@^1.0.30001826:
-  version "1.0.30001828"
-  resolved "https://registry.yarnpkg.com/caniuse-lite/-/caniuse-lite-1.0.30001828.tgz#cf8d703ed2e29b917ddf2bcdb64483c604339709"
-  integrity sha512-7MWeT+3DlrpuDybTWHl4Zb1Z80Z1fLLnOXuBjDXebzDVcqnEWUlV8JcbASg8B8BhcW8QT2UiR1KAtzYFIZHZYA==
+  version "1.0.30001829"
+  resolved "https://registry.yarnpkg.com/caniuse-lite/-/caniuse-lite-1.0.30001829.tgz#27657d53df825b26b71196e8fca5a00dbccd09aa"
+  integrity sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==
 
 case@1.6.3, case@^1.6.3:
   version "1.6.3"
@@ -4461,9 +4461,9 @@ create-require@^1.1.0:
   integrity sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ==
 
 cross-spawn@^7.0.3, cross-spawn@^7.0.6:
-  version "7.0.6"
-  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.0.6.tgz#8a58fe78f00dcd70c370451759dfbfaf03e8ee9f"
-  integrity sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==
+  version "7.1.2"
+  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.1.2.tgz#3e2739b30512a074fd9d40681f087ec1dc961f43"
+  integrity sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==
   dependencies:
     path-key "^3.1.0"
     shebang-command "^2.0.0"
@@ -6818,9 +6818,9 @@ lru-cache@^10.2.0:
   integrity sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==
 
 lru-cache@^11.0.0:
-  version "11.5.3"
-  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.5.3.tgz#a7767b4034e35269562d2b9da2b185b5df70c421"
-  integrity sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==
+  version "11.5.4"
+  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.5.4.tgz#6073dda1feb2a438e568f791fd13fffa223be76f"
+  integrity sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==
 
 lru-cache@^5.1.1:
   version "5.1.1"
@@ -7528,15 +7528,15 @@ pretty-format@30.5.1, pretty-format@^30.0.0:
     "@jest/schemas" "30.5.0"
     ansi-styles "^5.2.0"
 
-projen-modules@^5.8.13:
-  version "5.8.13"
-  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.13.tgz#b2bdc3fbd974664ca286b97a181b3f1a3ac8d9a8"
-  integrity sha512-SB7utk26+zsYwkysMRg0MedMMudHxs3w+1lpwGB5UDVqoGEFE5Y5nh7tYVzSRkoZfNkX4KWVltnqNKtWFTXljg==
+projen-modules@^5.8.14:
+  version "5.8.14"
+  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.14.tgz#e0e0a2e06691c1ef810e6bd52f8644dbcf52c60f"
+  integrity sha512-GebBCFArZ7Wi1oYXlO/eM3lmTB8pCOM6cFWCgOuqNrEYPn2XnDZeYlJFuraGgN9ST6UcUXLIAes9VvQ+7f9W0Q==
 
-projen@^0.105.14:
-  version "0.105.14"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.14.tgz#b360daaa8b79a7eda2783c7fbf5417f68360a4eb"
-  integrity sha512-mig3nAjFkc8yeX5QYW8Br61e6Lwu8g3nodauPztG6NkNfxGE3SE87yT4a9IapHHVstRvWrEtArsXHukHjRsudQ==
+projen@^0.105.15:
+  version "0.105.15"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.15.tgz#2ce315d99170d13380ef44da94a510cb7e7b073c"
+  integrity sha512-+vytWoAQ/X3LXNBQko2c4neKeGILnAENrPmPrb8p5r+/fEqBzNNx3bk7TkQtZZyluEd1xDx5ml2JbkububfUoA==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"
