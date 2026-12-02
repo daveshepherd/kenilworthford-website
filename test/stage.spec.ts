@@ -30,8 +30,8 @@ describe('siteDomain', () => {
     expect(siteDomain('development')).toEqual({ name: 'dev.kenilworthford.com' });
   });
 
-  test('that production is waiting for kenilworthford.com to move from the old distribution', () => {
-    expect(siteDomain('production')).toEqual({ name: 'kenilworthford.com', pendingMove: true });
+  test('that production is served at kenilworthford.com', () => {
+    expect(siteDomain('production')).toEqual({ name: 'kenilworthford.com' });
   });
 
   test('that local has no domain', () => {
