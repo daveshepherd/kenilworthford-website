@@ -42,7 +42,7 @@ export interface SiteDomain {
   /**
    * Set while the domain is still on another CloudFront distribution. The
    * distribution gets the certificate but not the domain, so that
-   * `aws cloudfront associate-alias` can move the domain to it without a gap.
+   * `aws cloudfront update-domain-association` can move the domain to it without a gap.
    * Remove it once the domain has moved.
    */
   pendingMove?: boolean;

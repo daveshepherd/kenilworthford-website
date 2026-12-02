@@ -59,8 +59,8 @@ A domain can only be on one CloudFront distribution at a time. To move one here 
 - **With a gap** (as for development): remove it from the other distribution, wait until that distribution is deleted, then deploy.
 - **Without a gap** (for production):
   1. Set `pendingMove` on the stage's domain and deploy. The distribution gets the certificate but not the domain.
-  2. In endor-infrastructure, add a TXT record, `_<domain>`, with the distribution's domain name as its value. It authorizes the move.
-  3. In the stage's account, run `aws cloudfront associate-alias --target-distribution-id <id> --alias <domain>`. CloudFront moves the domain and serves it from this distribution straight away, even before DNS changes, because it routes by host name.
+  2. In endor-infrastructure, add a TXT record with the distribution's domain name as its value. It authorizes the move from another account. Its name is `_.<domain>` for an apex domain, such as `_.kenilworthford.com`, and `_<domain>` for a subdomain, such as `_www.kenilworthford.com`.
+  3. In the stage's account, get the distribution's ETag with `aws cloudfront get-distribution --id <id>`, then run `aws cloudfront update-domain-association --domain <domain> --target-resource DistributionId=<id> --if-match <etag>`. CloudFront moves the domain while the other distribution is still enabled, and serves it from this distribution straight away, even before DNS changes, because it routes by host name. Don't use `associate-alias`, which needs the other distribution disabled first.
   4. Remove `pendingMove` and deploy. Point the A/AAAA records at the distribution, and remove the TXT record.
 
 ### Bucket layout and caching

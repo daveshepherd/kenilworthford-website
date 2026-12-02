@@ -41,7 +41,7 @@ export interface WebsiteStackProps extends StackProps {
     certificate: ICertificate;
     /**
      * The domain is still on another distribution, so this one only gets the
-     * certificate, ready for `aws cloudfront associate-alias` to move the
+     * certificate, ready for `aws cloudfront update-domain-association` to move the
      * domain here.
      */
     pendingMove?: boolean;
@@ -182,7 +182,7 @@ export class WebsiteStack extends Stack {
     if (props.domain?.pendingMove) {
       Annotations.of(this.distribution).acknowledgeWarning(
         '@aws-cdk/aws-cloudfront:emptyDomainNames',
-        'The domain is moved here with associate-alias, then added',
+        'The domain is moved here with update-domain-association, then added',
       );
     }
 

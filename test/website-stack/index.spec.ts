@@ -222,7 +222,7 @@ describe('WebsiteStack with a domain still on another distribution', () => {
   });
   const template = Template.fromStack(stack);
 
-  test('that the distribution has the certificate, ready for associate-alias, but not the domain', () => {
+  test('that the distribution has the certificate, ready for update-domain-association, but not the domain', () => {
     template.hasResourceProperties('AWS::CloudFront::Distribution', {
       DistributionConfig: Match.objectLike({
         Aliases: Match.absent(),
