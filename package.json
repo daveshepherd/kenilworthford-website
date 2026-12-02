@@ -33,9 +33,9 @@
     "projen": "projen"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.4",
-    "@babel/preset-env": "^8.1.4",
-    "@playwright/test": "^1.65.1",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "@playwright/test": "^1.65.2",
     "@stylistic/eslint-plugin": "^2",
     "@types/jest": "^30",
     "@types/node": "^26",
@@ -55,7 +55,7 @@
     "jest": "^30",
     "jest-junit": "^17",
     "mini-css-extract-plugin": "^2.10.2",
-    "projen": "^0.105.18",
+    "projen": "^0.105.20",
     "projen-modules": "^5.8.15",
     "style-loader": "^4.0.0",
     "ts-jest": "^29",
