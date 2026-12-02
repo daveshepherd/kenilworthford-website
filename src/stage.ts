@@ -51,8 +51,7 @@ export interface SiteDomain {
 const SITE_DOMAINS: Record<Stage, SiteDomain | undefined> = {
   local: undefined,
   development: { name: 'dev.kenilworthford.com' },
-  // Still on the old distribution in the management account
-  production: { name: 'kenilworthford.com', pendingMove: true },
+  production: { name: 'kenilworthford.com' },
 };
 
 /**

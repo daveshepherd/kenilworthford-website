@@ -45,7 +45,7 @@ Outputs: `DistributionDomainName`, `DistributionId`, `BucketName`, `Version`, an
 | Stage | Domain |
 | --- | --- |
 | `development` | `dev.kenilworthford.com` |
-| `production` | `kenilworthford.com`, still on the old distribution in the management account. The distribution has its certificate, ready for the domain to move (below). |
+| `production` | `kenilworthford.com`, moved from the old distribution in the management account without a gap (below) |
 
 The domains come from `siteDomain()` in [`src/stage.ts`](../src/stage.ts). Their hosted zones are in the management account, managed by endor-infrastructure, so DNS is split:
 
@@ -135,6 +135,5 @@ Deploying from a laptop (`npx projen deploy`) needs credentials for a river-leve
 
 ## Still to do
 
-1. **Production domain cutover.** `kenilworthford.com` is still served by the old distribution in the management account (endor-infrastructure `applications/prod-kenilworthford`). Move it without a gap (see [Domains](#domains)).
-2. **Regional redundancy**, like the API: a second bucket in another region, with an origin group.
-3. **Retire the old setup** after cutover: the `prod-kenilworthford` and `dev-kenilworthford` roots, the `application_config` module, and the static-website-versioning repo.
+1. **Regional redundancy**, like the API: a second bucket in another region, with an origin group.
+2. **Retire the old setup**: the `prod-kenilworthford` and `dev-kenilworthford` roots, the `application_config` module, and the static-website-versioning repo.
