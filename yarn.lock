@@ -2826,9 +2826,9 @@
     terser "^5.49.2"
 
 "@rollup/pluginutils@^5.0.1":
-  version "5.5.1"
-  resolved "https://registry.yarnpkg.com/@rollup/pluginutils/-/pluginutils-5.5.1.tgz#a6024861c0897668ef1e3911e52c2703da449237"
-  integrity sha512-P9ZvnfouRu4MSC+ilERaw6FmZs8zqKhpHxEs4aGDGWQAMzQGXnhvCSvoNwokfNvdt7t3Y5Y4p6gStQgezeIqug==
+  version "5.6.0"
+  resolved "https://registry.yarnpkg.com/@rollup/pluginutils/-/pluginutils-5.6.0.tgz#0f217edd82660c211a9c4f5e4715e2759593e95d"
+  integrity sha512-sHGIxCuydUbd2Rr3eg5TQqXSIA5Gi7esaC0T+v1Wr4n2jbJMXb9r133pRajV+5HM3dgr0bJIQQPO6ZxXabFTYQ==
   dependencies:
     "@types/estree" "^1.0.0"
     estree-walker "^2.0.2"
@@ -3981,9 +3981,9 @@ balanced-match@^4.0.2:
   integrity sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==
 
 baseline-browser-mapping@^2.11.37:
-  version "2.11.41"
-  resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.41.tgz#a6c7113e6b56fed236cb5bf341fc3469e3529e74"
-  integrity sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg==
+  version "2.11.42"
+  resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.42.tgz#ddd58ec14b92216df248938d64c944594841ae47"
+  integrity sha512-zZavzWoNo65+3gcv5AQetEgQ86Rbsge3QPe3wjQFjl1D4/mYzqreOR6DkE0SMMBqYr95w0mLi+69+V0SSeOStQ==
 
 batch@0.6.1:
   version "0.6.1"
@@ -4754,9 +4754,9 @@ ejs@^3.1.10:
     jake "^10.8.5"
 
 electron-to-chromium@^1.5.486:
-  version "1.5.497"
-  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.497.tgz#e8501f0c66100c66cfb4710b41c075497f042510"
-  integrity sha512-6AOdatCqk0KqRbYrO2+ZfyE6I4ukT07lGc0uXBPapvIg4vZ00hg+8kdO19nL7PVfS2pQBTb9yzdt1efkz02vvw==
+  version "1.5.500"
+  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.500.tgz#54aee302b5a1ab7b693a620bfe1611762cc437d1"
+  integrity sha512-vdI9K5/1kA1uX+TrzlCLM86I35h1xTJ6i0v6ubsujMUXuC2VqvDHmAY4kaJ2vNC1Lbvejq/5GI9xWMJrruCaZw==
 
 emittery@^0.13.1:
   version "0.13.1"
@@ -4789,9 +4789,9 @@ encodeurl@^2.0.0:
   integrity sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==
 
 enhanced-resolve@^5.27.0:
-  version "5.27.1"
-  resolved "https://registry.yarnpkg.com/enhanced-resolve/-/enhanced-resolve-5.27.1.tgz#892c5761e5096a5ea522f50b2252db9f035903ad"
-  integrity sha512-QnT3ioXm47iCbUZ4yz+I04XStINU9hslvd0XuifFqp9VjkEP3tOAhmhfbRCn4W5uFlpP76XqzFh4eQ8wRGRWMQ==
+  version "5.27.2"
+  resolved "https://registry.yarnpkg.com/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz#c0fb18511efba2aad9b6459bd2edb6eb9d532b0c"
+  integrity sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==
   dependencies:
     graceful-fs "^4.2.4"
     tapable "^2.3.3"
@@ -7536,15 +7536,15 @@ pretty-format@30.5.1, pretty-format@^30.0.0:
     "@jest/schemas" "30.5.0"
     ansi-styles "^5.2.0"
 
-projen-modules@^5.8.15:
-  version "5.8.15"
-  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.15.tgz#3dcf3dd414b31afe68962f234dd89a57cdedcabe"
-  integrity sha512-5jWHStUZ7GP46ywKJwumaiOymOBKq6GFggnPUjYIF1q7i8g3e2YhDf1otF5fG+OgmP5CD9WbRhkPQ23FJ0c8qg==
+projen-modules@^5.8.18:
+  version "5.8.18"
+  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.18.tgz#b26156317b222f90dd2f1354c0b2f466d0e00b8e"
+  integrity sha512-o2Qdu0S6+/KWMpV7qOkPyLFVj8WcuyQ0jGUdrG+Rxs4rrvBgemmjv8UVmHGdYwFC5H37Bju5NQyIKBpoPh27+A==
 
-projen@^0.105.20:
-  version "0.105.20"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.20.tgz#e053c7b5581c5f657dc4ffd12c9ab88f336ef480"
-  integrity sha512-Owf+fP9RBiBr/YTHmkmijWbb/o1T92hlJn4NA132pZVNVoP4INlbqSUWyD/ztqtXYtERtLxJaJXrnikxfxQ2Rg==
+projen@^0.105.21:
+  version "0.105.21"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.21.tgz#0b1c3f8d993f782d62418a5c710e7e1b5c1e3e76"
+  integrity sha512-gLChKeD+talpwt7vnuUSh/xxwksez3I14kTaWIyPrsScjXGkl3ZeYvuHgrcNITHajzxsgDbaWfz0YZN6KzWeXg==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"

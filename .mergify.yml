@@ -6,12 +6,12 @@ queue_rules:
     queue_conditions:
       - "#approved-reviews-by>=0"
       - -label~=(do-not-merge)
-      - status-success=build
+      - check-success=build
       - -draft
       - or:
           - "#approved-reviews-by>=1"
           - author=daveshepherd
-      - status-success=CodeQL
+      - check-success=CodeQL
     merge_method: squash
     commit_message_format:
       title: pr-title
@@ -24,16 +24,16 @@ pull_request_rules:
     conditions:
       - "#approved-reviews-by>=0"
       - -label~=(do-not-merge)
-      - status-success=build
+      - check-success=build
       - -draft
       - or:
           - "#approved-reviews-by>=1"
           - author=daveshepherd
-      - status-success=CodeQL
+      - check-success=CodeQL
   - name: Automatic approval for projen upgrade pull requests
     conditions:
       - author=endor-projen[bot]
-      - status-success=build
+      - check-success=build
     actions:
       review:
         type: APPROVE
