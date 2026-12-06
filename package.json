@@ -55,7 +55,7 @@
     "jest": "^30",
     "jest-junit": "^17",
     "mini-css-extract-plugin": "^2.10.2",
-    "projen": "^0.105.23",
+    "projen": "^0.105.24",
     "projen-modules": "^5.8.19",
     "style-loader": "^4.0.0",
     "ts-jest": "^29",

@@ -6988,9 +6988,9 @@ minimist@^1.2.0, minimist@^1.2.6, minimist@^1.2.8:
   integrity sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==
 
 minimizer-webpack-plugin@^5.14.0:
-  version "5.14.1"
-  resolved "https://registry.yarnpkg.com/minimizer-webpack-plugin/-/minimizer-webpack-plugin-5.14.1.tgz#0e2b21c143a64c8b89916761dbfc18ec1b8bb730"
-  integrity sha512-qsfTb5Ao4nre9krFweqj8k5bVU7KxgsP4WkLO/ITTuiJkbitCzYBY+Aum5KTKRhY0wDr8VJ1RILsTCSUtPd1kQ==
+  version "5.15.0"
+  resolved "https://registry.yarnpkg.com/minimizer-webpack-plugin/-/minimizer-webpack-plugin-5.15.0.tgz#bde3f7126762ae2f0264033811bbd5ef7760e76d"
+  integrity sha512-Hq9fxhXGzaLlC9fbTlDhvUHrxEWIvIUjRI0CC1FZXQOgj1vgWjfcKLX1MJ6D1lCytfLKIAB+Hxd5Y0VInOn8Hw==
   dependencies:
     jest-worker "^27.4.5"
     schema-utils "^4.8.5"
@@ -7541,10 +7541,10 @@ projen-modules@^5.8.19:
   resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.19.tgz#647318f054bf42afe168418c4a542f17889206ee"
   integrity sha512-RNAsWpmZAsUtm8gjCDUgwhZmApo+j9HONDwS8wcef8qTdPOn8Uhn+K+2LRiZmthsaR1sjQp1Hl1WY4KpA5pKMg==
 
-projen@^0.105.23:
-  version "0.105.23"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.23.tgz#193964320c532bb841cba1d2fda69d5ba56b065d"
-  integrity sha512-NW5G+/zvYWqy4foNRYSaAORCsQ/OjVdtvFTeh6MawRi3LLWT8OijXKKHFRYDljkFjD6UXNyt20yRtRcgc22BRQ==
+projen@^0.105.24:
+  version "0.105.24"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.24.tgz#77fd5f86f442eb79da924efd5e6bbcc1f0d591e1"
+  integrity sha512-gFjPiT/2lWNp6zgViKv27NZnKSlwfJjnCADIJjQKY6zfbJ2NL7+ON8IRtYgHKF9ZW4zdR8H5whkTeC9T2MnTmw==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"
@@ -8333,9 +8333,9 @@ synckit@^0.11.8:
     "@pkgr/core" "^0.3.6"
 
 tapable@^2.0.0, tapable@^2.2.1, tapable@^2.3.3, tapable@^2.3.4:
-  version "2.3.5"
-  resolved "https://registry.yarnpkg.com/tapable/-/tapable-2.3.5.tgz#23602add704e545458c27866759180fffc880644"
-  integrity sha512-d3v8XoKcB6f2Ez2phHYI8ywkzkSoApnmrgnEkd9JWSZAaWpUI9xWYJFpe1Qorw+iUCnPGAXSZzCQXxmsMib8IA==
+  version "2.3.6"
+  resolved "https://registry.yarnpkg.com/tapable/-/tapable-2.3.6.tgz#11f2e0da3abdf07149a6a59127f82182f8d2453f"
+  integrity sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==
 
 temp-dir@^2.0.0:
   version "2.0.0"
