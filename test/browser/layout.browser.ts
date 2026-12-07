@@ -60,10 +60,17 @@ test.describe('on a small phone', () => {
   test('that no page scrolls sideways', async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(`${site.url}${path}`);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, path).toBeLessThanOrEqual(0);
+      // Names what sticks out past the screen's edge, to say what to fix
+      const tooWide = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        if (document.documentElement.scrollWidth <= width) return [];
+        return [...document.querySelectorAll('body *')]
+          .filter((element) => element.getBoundingClientRect().right > width)
+          .map((element) => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`
+            + `${element.className ? `.${String(element.className).split(' ').join('.')}` : ''}`
+            + ` (right ${Math.round(element.getBoundingClientRect().right)}px, "${(element.textContent ?? '').trim().slice(0, 40)}")`);
+      });
+      expect(tooWide, path).toEqual([]);
     }
   });
 
