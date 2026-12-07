@@ -1,1 +1,4 @@
-* upgrade to newer node
+* PWA notifications
+* Testing
+* responsive CSS/dark mode
+* Handle dark mode consistently: Highcharts 13 follows the system colour scheme by default (palette.colorScheme 'light dark'), so the chart goes dark while the page stays light. Either pin it with palette: { colorScheme: 'light' } in site/src/js/chart.js, or add dark mode to the site and let the chart follow
