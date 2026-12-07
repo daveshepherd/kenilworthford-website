@@ -1,3 +1,53 @@
+/* Colours. Dark mode follows the system setting. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #ffffff;
+  --text: #111111;
+  --text-body: #374151;
+  --text-muted: #666666;
+  --border: #e5e7eb;
+  --link: #2563eb;
+  --link-hover: #1d4ed8;
+
+  --nav-bg: #333333;
+  --nav-hover: #444444;
+  --nav-active: #388e3c;
+  --nav-text: #ffffff;
+
+  --warning-bg: #fff3cd;
+  --warning-border: #ffc107;
+  --warning-text: #856404;
+
+  --status-grey-bg: #cccccc;
+  --status-grey-text: #111111;
+  --error: #d32f2f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #e8e8e8;
+    --text-body: #c7cbd1;
+    --text-muted: #9aa0a6;
+    --border: #3a3a3a;
+    --link: #8ab4f8;
+    --link-hover: #aecbfa;
+
+    --nav-bg: #1e1e1e;
+    --nav-hover: #2c2c2c;
+    --nav-active: #2e7d32;
+
+    --warning-bg: #3a2f0b;
+    --warning-border: #f0b400;
+    --warning-text: #f5d77a;
+
+    --status-grey-bg: #3a3a3a;
+    --status-grey-text: #e8e8e8;
+    --error: #ef9a9a;
+  }
+}
+
 /* Base styles */
 * {
   box-sizing: border-box;
@@ -7,35 +57,41 @@
 
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+img,
+iframe {
+  max-width: 100%;
 }
 
 /* Header & Navigation */
 .top-nav {
-  background-color: #333333;
+  background-color: var(--nav-bg);
 }
 
 .top-nav ul {
   display: flex;
+  flex-wrap: wrap;
   list-style: none;
 }
 
 .top-nav a {
   display: block;
-  padding: 0.75rem 1.5rem;
-  color: #ffffff;
+  padding: 0.75rem clamp(1rem, 4vw, 1.5rem);
+  color: var(--nav-text);
   text-decoration: none;
   font-size: 1.1rem;
 }
 
 .top-nav a:hover,
 .top-nav a:focus-visible {
-  background-color: #444444;
+  background-color: var(--nav-hover);
 }
 
 .top-nav a.active {
-  background-color: #388e3c;
+  background-color: var(--nav-active);
   font-weight: 500;
 }
 
@@ -43,13 +99,13 @@ body {
 .container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem) 1rem;
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: clamp(1.6rem, 4vw + 0.75rem, 2rem);
   font-weight: 700;
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.25rem, 4vw, 2rem);
   text-align: center;
 }
 
@@ -60,7 +116,6 @@ h2 {
 }
 
 p {
-  margin-bottom: 1rem;
   margin-bottom: 1.25rem;
 }
 
@@ -77,29 +132,28 @@ p {
 
 .status-box {
   width: 100%;
-  padding: 2.5rem 1rem;
-  border-radius: 40px;
+  padding: clamp(1.5rem, 6vw, 2.5rem) 1rem;
+  border-radius: clamp(24px, 6vw, 40px);
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: clamp(0.75rem, 4vw, 1.25rem);
 }
 
 .status-text {
-  font-size: 3.5rem;
+  font-size: clamp(2.25rem, 10vw, 3.5rem);
   font-weight: 400;
 }
 
 .status-icon {
-  display: table-cell;
-  vertical-align: middle;
-  text-align: center;
-  padding-left: 20px;
-  padding-right: 20px;
+  display: flex;
+  align-items: center;
 }
 
 /* Status Color Variations */
 .status-grey {
-  background-color: #cccccc;
+  background-color: var(--status-grey-bg);
+  color: var(--status-grey-text);
 }
 
 .status-green {
@@ -115,19 +169,13 @@ p {
 .status-red {
   background-color: #b91c1c;
   color: white;
-
 }
 
+/* The arrow shows the direction, in the box's own text colour, so it can be
+   seen on every status colour */
 .direction-icon {
   font-size: 2.5em;
-}
-
-.rising {
-  color: red;
-}
-
-.falling {
-  color: lightgreen
+  color: inherit;
 }
 
 /* Timestamp */
@@ -135,7 +183,7 @@ p {
   text-align: right;
   margin-top: 0.5rem;
   font-size: 0.95rem;
-  color: #111111;
+  color: var(--text);
 }
 
 /* twitter */
@@ -150,27 +198,41 @@ p {
   vertical-align: -5px;
 }
 
+/* Chart */
+
+.chart-message {
+  text-align: center;
+  padding: 50px;
+  color: var(--text-muted);
+}
+
+.chart-message.error {
+  color: var(--error);
+}
+
 /* about page */
 
 .about-divider {
   border: 0;
-  border-top: 1px solid #ccc;
-  margin: 20px 0;
+  height: 1px;
+  background-color: var(--border);
+  margin: 2.5rem 0;
 }
 
 .about-disclaimer {
-  background-color: #fff3cd;
-  border-left: 6px solid #ffc107;
+  background-color: var(--warning-bg);
+  border-left: 6px solid var(--warning-border);
   padding: 15px;
   margin: 20px 0;
-  color: #856404;
+  color: var(--warning-text);
   font-family: sans-serif;
   border-radius: 4px;
 }
 
+.about-disclaimer h2,
 .about-disclaimer h3 {
   margin-top: 0;
-  color: #856404;
+  color: var(--warning-text);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -178,7 +240,6 @@ p {
 
 .about-disclaimer ul {
   margin-bottom: 0;
-  padding-left: 50px;
 }
 
 .about-disclaimer li {
@@ -191,19 +252,19 @@ p {
 
 /* Map Embed Container */
 .about-map {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   display: block;
+  height: clamp(250px, 50vw, 350px);
 }
 
 /* Container & General Layout */
 
-
 .container p {
   line-height: 1.65;
   margin-bottom: 1.25rem;
-  color: #374151;
+  color: var(--text-body);
 }
 
 .container ul {
@@ -214,22 +275,14 @@ p {
 .container li {
   line-height: 1.6;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--text-body);
 }
 
 .container a {
-  color: #2563eb;
+  color: var(--link);
   text-decoration: underline;
 }
 
 .container a:hover {
-  color: #1d4ed8;
-}
-
-/* Divider line */
-.about-divider {
-  border: 0;
-  height: 1px;
-  background-color: #e5e7eb;
-  margin: 2.5rem 0;
+  color: var(--link-hover);
 }
