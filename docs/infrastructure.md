@@ -136,4 +136,5 @@ Deploying from a laptop (`npx projen deploy`) needs credentials for a river-leve
 ## Still to do
 
 1. **Regional redundancy**, like the API: a second bucket in another region, with an origin group.
-2. **Retire the old setup**: the `prod-kenilworthford` and `dev-kenilworthford` roots, the `application_config` module, and the static-website-versioning repo.
+
+The old setup in the management account is retired. Its 1.x releases are kept, private, in `prod-kenilworthford-website-eu-west-2-238573916854` (endor-infrastructure `applications/prod-kenilworthford`). The endor-infrastructure roots still hold the hosted zones and their records.
