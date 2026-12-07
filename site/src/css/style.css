@@ -181,15 +181,12 @@ p {
   min-height: 1.2em;
 }
 
-/* twitter */
-
-.twitter-container {
-  font-size: 0.75em;
-  padding: 20px 0;
-  text-align: center;
+/* The X follow button, which X's widget script puts in place of the link */
+.notify-x {
+  font-size: 0.9rem;
 }
 
-.twitter-container iframe {
+.notify-x iframe {
   vertical-align: -5px;
 }
 

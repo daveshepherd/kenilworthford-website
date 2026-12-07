@@ -65,12 +65,12 @@ async function routeSubscriptions(page: Page, status = 201) {
   return requests;
 }
 
-const button = (page: Page) => page.getByRole('button', { name: /Notify me|Stop notifications/ });
+const button = (page: Page) => page.getByRole('button', { name: /Notify me on this device|Stop notifications/ });
 
 test('that turning notifications on sends the subscription to the API', async ({ page }) => {
   const requests = await routeSubscriptions(page);
   await page.goto(`${site.url}/`);
-  await expect(button(page)).toHaveText('Notify me');
+  await expect(button(page)).toHaveText('Notify me on this device');
 
   await button(page).click();
 
@@ -94,7 +94,7 @@ test('that turning notifications off deletes the subscription', async ({ page })
 
   await button(page).click();
 
-  await expect(button(page)).toHaveText('Notify me');
+  await expect(button(page)).toHaveText('Notify me on this device');
   await expect(page.locator('#notifyStatus')).toHaveText('Notifications are off.');
   expect(requests.map((request) => request.method())).toEqual(['POST', 'DELETE']);
   expect(requests[1].postDataJSON()).toEqual({ endpoint: SUBSCRIPTION.endpoint });
@@ -123,6 +123,9 @@ test('that the control stays hidden where config.js has no VAPID key', async ({ 
   await page.goto(`${site.url}/`);
   await expect(page.locator('#fordStatus')).not.toHaveText('Loading...');
   await expect(page.locator('#notify')).toBeHidden();
+  // The section still offers X
+  await expect(page.getByRole('heading', { name: 'Get notified' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Follow @kenilworthford' })).toBeVisible();
 });
 
 test('that a failed subscription leaves notifications off', async ({ page }) => {
@@ -131,7 +134,7 @@ test('that a failed subscription leaves notifications off', async ({ page }) => 
 
   await button(page).click();
 
-  await expect(button(page)).toHaveText('Notify me');
+  await expect(button(page)).toHaveText('Notify me on this device');
   await expect(page.locator('#notifyStatus')).toContainText('couldn\'t be turned on');
   expect(await page.evaluate(() => sessionStorage.getItem('subscribed'))).toBeNull();
 });

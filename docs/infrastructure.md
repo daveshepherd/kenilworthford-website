@@ -77,7 +77,7 @@ The site is built into `dist/site/<version>/` ([`site/webpack.prod.js`](../site/
 
 ### Web push notifications
 
-The home page's "Notify me" control ([`site/src/js/notify.js`](../site/src/js/notify.js)) subscribes the browser to river-levels' ford announcements: the same state changes it posts to X (flooded, impassable, passable again).
+The home page's "Get notified" section offers two ways to hear about the ford's state changes (flooded, impassable, passable again): a "Notify me on this device" control and a link to follow @kenilworthford on X, which river-levels posts the same announcements to. The control ([`site/src/js/notify.js`](../site/src/js/notify.js)) subscribes the browser to river-levels' ford announcements, and is hidden where the stage doesn't offer notifications; the X link always shows.
 
 1. It asks for notification permission, then subscribes through the service worker's `PushManager` with the stage's VAPID public key from `config.js`.
 2. It POSTs `PushSubscription.toJSON()` to `<apiEndpoint>/push/subscriptions`, and DELETEs `{endpoint}` there to stop. On each visit it POSTs an existing subscription again, so one the API dropped is stored again.

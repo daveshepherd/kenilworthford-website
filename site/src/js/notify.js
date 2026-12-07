@@ -47,7 +47,7 @@ function render(elements, state, message = '') {
   section.hidden = false;
   button.hidden = state === 'unavailable';
   button.disabled = state === 'busy';
-  button.textContent = state === 'on' ? 'Stop notifications' : 'Notify me';
+  button.textContent = state === 'on' ? 'Stop notifications' : 'Notify me on this device';
   button.setAttribute('aria-pressed', String(state === 'on'));
   status.textContent = message;
 }
