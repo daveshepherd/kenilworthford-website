@@ -1,4 +1,7 @@
+const { createHash } = require('crypto');
+const { readFileSync } = require('fs');
 const path = require('path');
+const CopyPlugin = require('copy-webpack-plugin');
 const WorkboxPlugin = require('workbox-webpack-plugin');
 const { merge } = require('webpack-merge');
 
@@ -13,6 +16,13 @@ const version = require('./version');
 // nothing is pre-compressed here.
 const publicPath = `/${version}/`;
 
+// The web push handlers, imported into the Workbox service worker. Copied
+// rather than bundled, because a bundled chunk would need webpack's runtime,
+// and named by a hash of the result, like the other assets.
+const pushWorker = readFileSync(path.resolve(__dirname, 'src/js/push-sw.js'), 'utf-8')
+  .replaceAll('__PUBLIC_PATH__', publicPath);
+const pushWorkerFile = `assets/push-sw.${createHash('sha256').update(pushWorker).digest('hex').slice(0, 20)}.js`;
+
 module.exports = merge(common({
   outputPath: path.resolve(__dirname, '../dist/site', version),
   publicPath,
@@ -20,10 +30,16 @@ module.exports = merge(common({
   mode: 'production',
   plugins: [
     ...pagePlugins({ publicPath }),
+    new CopyPlugin({
+      patterns: [
+        { from: './src/js/push-sw.js', to: pushWorkerFile, transform: () => pushWorker },
+      ],
+    }),
     new WorkboxPlugin.GenerateSW({
       swDest: 'sw.js',
       clientsClaim: true,
       skipWaiting: true,
+      importScripts: [`${publicPath}${pushWorkerFile}`],
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       runtimeCaching: [
         {

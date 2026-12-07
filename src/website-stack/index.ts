@@ -32,6 +32,8 @@ export interface WebsiteStackProps extends StackProps {
   siteDirectory: string;
   /** The river-levels API the release's config.js points the site at. */
   apiEndpoint: string;
+  /** The stage's VAPID public key, for web push subscriptions, also in config.js. */
+  vapidPublicKey: string;
   /**
    * The domain the distribution serves, and its certificate (in us-east-1).
    * Without one, the site is only on its CloudFront domain.
@@ -52,8 +54,17 @@ export interface WebsiteStackProps extends StackProps {
  * The release's config.js, which the pages load before their scripts. It's
  * written at deploy time, so the same build can be deployed to every stage.
  */
-export function configScript(apiEndpoint: string): string {
-  return `window.__runtime_configuration = ${JSON.stringify({ apiEndpoint }, null, 2)};\n`;
+export function configScript(config: RuntimeConfiguration): string {
+  const { apiEndpoint, vapidPublicKey } = config;
+  return `window.__runtime_configuration = ${JSON.stringify({ apiEndpoint, vapidPublicKey }, null, 2)};\n`;
+}
+
+/** What config.js gives the pages. */
+export interface RuntimeConfiguration {
+  /** The river-levels API, for the ford's status and chart, and web push subscriptions. */
+  apiEndpoint: string;
+  /** The stage's VAPID public key, which browsers subscribe to web push with. */
+  vapidPublicKey: string;
 }
 
 /** How long browsers and CloudFront cache each kind of file. */
@@ -97,7 +108,10 @@ export class WebsiteStack extends Stack {
 
     const releaseDirectory = join(props.siteDirectory, version);
     const release = Source.asset(releaseDirectory);
-    const config = Source.data('config.js', configScript(props.apiEndpoint));
+    const config = Source.data('config.js', configScript({
+      apiEndpoint: props.apiEndpoint,
+      vapidPublicKey: props.vapidPublicKey,
+    }));
 
     // s3 sync sets one Cache-Control (and Content-Type) per deployment, so
     // there's a deployment for each kind of file. They never prune, and keep

@@ -36,6 +36,22 @@ export function apiEndpoint(stage: Stage): string {
   return API_ENDPOINTS[stage];
 }
 
+const VAPID_PUBLIC_KEYS: Record<Stage, string> = {
+  local: 'BJbD4GmGqDGMkJtI_lK6eA03GlpXT4VMm9Ya3Iyvja9zotVBdwD91MtftgXZmOkngORjxryg3j8KGcpRV3h8kSs',
+  development: 'BJbD4GmGqDGMkJtI_lK6eA03GlpXT4VMm9Ya3Iyvja9zotVBdwD91MtftgXZmOkngORjxryg3j8KGcpRV3h8kSs',
+  production: 'BKHBMvHWMaJc461elIySJYcMbebtvNfy7uF07byeyMyvp_TvX52EL_kHyKODxFv7SNMDA49Uv9joxdxnfux6N8Y',
+};
+
+/**
+ * The public half of the stage's VAPID key pair, which browsers subscribe to
+ * web push with. river-levels keeps the pair in the /river-levels/vapid-keys
+ * SSM parameter and signs each notification with it. It isn't secret. It's
+ * written to config.js, like the API endpoint.
+ */
+export function vapidPublicKey(stage: Stage): string {
+  return VAPID_PUBLIC_KEYS[stage];
+}
+
 export interface SiteDomain {
   /** The domain, such as dev.kenilworthford.com. */
   name: string;

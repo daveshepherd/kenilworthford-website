@@ -2,6 +2,7 @@ import { readFile } from 'fs/promises';
 import { createServer, Server } from 'http';
 import { AddressInfo } from 'net';
 import { extname, join, normalize, sep } from 'path';
+import { vapidPublicKey } from '../../src/stage';
 import { configScript } from '../../src/website-stack';
 import { versionRouterCode } from '../../src/website-stack/version-router';
 
@@ -102,7 +103,7 @@ export async function startSiteServer(options: {
   const { port } = server.address() as AddressInfo;
   // Service workers need a secure context, which loopback addresses are
   const url = `http://127.0.0.1:${port}`;
-  config = configScript(`${url}/api`);
+  config = configScript({ apiEndpoint: `${url}/api`, vapidPublicKey: vapidPublicKey('local') });
 
   return {
     url,

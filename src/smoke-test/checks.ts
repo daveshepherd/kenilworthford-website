@@ -11,6 +11,8 @@ export interface SmokeTestOptions {
   version: string;
   /** The API endpoint the release's config.js should contain */
   apiEndpoint: string;
+  /** The VAPID public key the release's config.js should contain */
+  vapidPublicKey: string;
   /**
    * How long to wait for CloudFront to serve the release, as a new version
    * router can take a few minutes to reach every edge location
@@ -55,6 +57,7 @@ export async function runSmokeTest(options: SmokeTestOptions): Promise<string[]>
     baseUrl,
     version,
     apiEndpoint,
+    vapidPublicKey,
     timeoutMs = 5 * 60 * 1000,
     intervalMs = 10 * 1000,
     log = () => {},
@@ -119,11 +122,14 @@ export async function runSmokeTest(options: SmokeTestOptions): Promise<string[]>
     await expect(page, servesRelease);
   }
   await expect(`/?version=${version}`, servesRelease);
-  await expect('/config.js', (_, body) =>
-    body.includes(JSON.stringify(apiEndpoint))
+  await expect('/config.js', (_, body) => {
+    if (!body.includes(JSON.stringify(apiEndpoint))) {
+      return `doesn't point at ${apiEndpoint}`;
+    }
+    return body.includes(JSON.stringify(vapidPublicKey))
       ? undefined
-      : `doesn't point at ${apiEndpoint}`,
-  );
+      : 'doesn\'t have the stage\'s VAPID public key';
+  });
   await expect('/sw.js', (response) =>
     response.headers.get('cache-control')?.includes('no-cache')
       ? undefined

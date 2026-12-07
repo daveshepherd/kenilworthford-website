@@ -27,7 +27,7 @@ flowchart LR
   router -- "/2.1.0/chart.html" --> cdn
   cdn -- "origin access control" --> bucket
   deploy -- "upload release folder" --> bucket
-  viewer -- "GET /status, /chart<br/>(apiEndpoint from config.js)" --> api
+  viewer -- "GET /status, /chart<br/>POST, DELETE /push/subscriptions<br/>(apiEndpoint from config.js)" --> api
 ```
 
 | Resource | Construct ID | Notes |
@@ -73,7 +73,17 @@ The site is built into `dist/site/<version>/` ([`site/webpack.prod.js`](../site/
 | `<version>/sw.js`, `<version>/manifest.webmanifest` | `no-cache` | A new release's service worker and manifest are picked up straight away |
 | Everything else, including `<version>/config.js` | `public, max-age=300` | Pages |
 
-`config.js` isn't built. The deploy writes it from [`src/stage.ts`](../src/stage.ts) (`apiEndpoint`), so the same build deploys to every stage, and a rollback rolls it back too.
+`config.js` isn't built. The deploy writes it from [`src/stage.ts`](../src/stage.ts) (`apiEndpoint` and `vapidPublicKey`), so the same build deploys to every stage, and a rollback rolls it back too.
+
+### Web push notifications
+
+The home page's "Notify me" control ([`site/src/js/notify.js`](../site/src/js/notify.js)) subscribes the browser to river-levels' ford announcements: the same state changes it posts to X (flooded, impassable, passable again).
+
+1. It asks for notification permission, then subscribes through the service worker's `PushManager` with the stage's VAPID public key from `config.js`.
+2. It POSTs `PushSubscription.toJSON()` to `<apiEndpoint>/push/subscriptions`, and DELETEs `{endpoint}` there to stop. On each visit it POSTs an existing subscription again, so one the API dropped is stored again.
+3. river-levels sends each announcement as a web push message. The service worker shows it ([`site/src/js/push-sw.js`](../site/src/js/push-sw.js)), and a click focuses or opens the site.
+
+The production build adds `push-sw.js` to `assets/` with a hashed name, and the Workbox service worker loads it with `importScripts`. The dev server serves it as `sw.js`. The VAPID public keys are in `src/stage.ts`: the private keys are in river-levels' SSM parameter `/river-levels/vapid-keys`, one pair per stage. On an iPhone or iPad, notifications need the site added to the Home Screen (iOS 16.4 or later), and the control says so.
 
 ### Version router
 
@@ -106,11 +116,11 @@ The deploy roles, `github/kenilworthford-website-provisioning`, are in endor-inf
 | --- | --- | --- |
 | Version router | [`test/website-stack/version-router.spec.ts`](../test/website-stack/version-router.spec.ts) | Runs the generated function code: routing, passthrough of versioned paths, preview validation |
 | Stack | [`test/website-stack/index.spec.ts`](../test/website-stack/index.spec.ts) | Private bucket, OAC, version folder, no pruning, Cache-Control per file type, router depends on every deployment |
-| Site build | [`test/site/build-output.spec.ts`](../test/site/build-output.spec.ts) | Every file the pages, manifest and service worker refer to is in the release, nothing refers to another release, the offline page is precached and only shown when the network fails |
-| Browser | [`test/browser/`](../test/browser) | Runs the site build in Chromium (Playwright), served by a local server that runs the real version router and serves canned API responses: the home page shows the API's status, every page loads once the service worker controls it, and offline it serves visited pages from the cache and the offline page for the rest |
+| Site build | [`test/site/build-output.spec.ts`](../test/site/build-output.spec.ts) | Every file the pages, manifest and service worker refer to is in the release, nothing refers to another release, the offline page is precached and only shown when the network fails, the service worker imports the push handlers |
+| Browser | [`test/browser/`](../test/browser) | Runs the site build in Chromium (Playwright), served by a local server that runs the real version router and serves canned API responses: the home page shows the API's status, every page loads once the service worker controls it, offline it serves visited pages from the cache and the offline page for the rest, and "Notify me" sends the subscription to the API and deletes it (with a fake `PushManager`) |
 | Smoke test checks | [`test/smoke-test/checks.spec.ts`](../test/smoke-test/checks.spec.ts) | The post-deploy checks themselves, against a fake site |
-| Version and stage | [`test/version.spec.ts`](../test/version.spec.ts), [`test/stage.spec.ts`](../test/stage.spec.ts) | Version resolution and validation, API endpoint per stage |
-| **Post-deploy smoke test** | [`src/smoke-test/`](../src/smoke-test) | Run by `yarn deploy` against the live distribution. Waits up to 5 minutes for `/` to serve the release, then checks every asset it references, every page, `?version=` previews, `config.js`'s endpoint, and the service worker's and manifest's headers |
+| Version and stage | [`test/version.spec.ts`](../test/version.spec.ts), [`test/stage.spec.ts`](../test/stage.spec.ts) | Version resolution and validation, API endpoint and VAPID public key per stage |
+| **Post-deploy smoke test** | [`src/smoke-test/`](../src/smoke-test) | Run by `yarn deploy` against the live distribution. Waits up to 5 minutes for `/` to serve the release, then checks every asset it references, every page, `?version=` previews, `config.js`'s endpoint and VAPID public key, and the service worker's and manifest's headers |
 
 `npx projen build` runs everything except the smoke test, which needs a deployment. Run it on its own after a deploy with `npx projen smoke-test`. Run the browser tests on their own with `npx projen test:browser`, after `npx projen site:build`. A failure leaves a Playwright trace in `test-reports/browser/`.
 

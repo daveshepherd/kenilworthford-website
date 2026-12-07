@@ -1,4 +1,4 @@
-import { apiEndpoint, resolveStage, siteDomain } from '../src/stage';
+import { apiEndpoint, resolveStage, siteDomain, vapidPublicKey } from '../src/stage';
 
 describe('resolveStage', () => {
   test('that an unset or blank STAGE is local', () => {
@@ -22,6 +22,24 @@ describe('apiEndpoint', () => {
 
   test.each(['local', 'development'] as const)('that %s uses the development API', (stage) => {
     expect(apiEndpoint(stage)).toBe('https://api.dev.kenilworthford.com');
+  });
+});
+
+describe('vapidPublicKey', () => {
+  test.each([
+    ['local', 'BJbD4GmGqDGMkJtI_lK6eA03GlpXT4VMm9Ya3Iyvja9zotVBdwD91MtftgXZmOkngORjxryg3j8KGcpRV3h8kSs'],
+    ['development', 'BJbD4GmGqDGMkJtI_lK6eA03GlpXT4VMm9Ya3Iyvja9zotVBdwD91MtftgXZmOkngORjxryg3j8KGcpRV3h8kSs'],
+    ['production', 'BKHBMvHWMaJc461elIySJYcMbebtvNfy7uF07byeyMyvp_TvX52EL_kHyKODxFv7SNMDA49Uv9joxdxnfux6N8Y'],
+  ] as const)('that %s subscribes with its stage\'s key', (stage, key) => {
+    expect(vapidPublicKey(stage)).toBe(key);
+  });
+
+  test('that each is an uncompressed P-256 public key', () => {
+    for (const stage of ['local', 'development', 'production'] as const) {
+      const key = Buffer.from(vapidPublicKey(stage), 'base64url');
+      expect(key).toHaveLength(65);
+      expect(key[0]).toBe(4);
+    }
   });
 });
 

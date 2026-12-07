@@ -12,6 +12,7 @@ const { context } = JSON.parse(readFileSync(join(__dirname, '..', '..', 'cdk.jso
 function synth(version = '1.2.3') {
   const stack = new WebsiteStack(new App(), 'test', {
     apiEndpoint: 'https://api.example.com',
+    vapidPublicKey: 'vapid-public-key',
     env: { region: 'eu-west-2' },
     siteDirectory,
     version,
@@ -160,6 +161,7 @@ describe('WebsiteStack with a domain', () => {
   });
   const stack = new WebsiteStack(app, 'website', {
     apiEndpoint: 'https://api.example.com',
+    vapidPublicKey: 'vapid-public-key',
     crossRegionReferences: true,
     domain: { name: 'dev.example.com', certificate: certificateStack.certificate },
     env: { region: 'eu-west-2' },
@@ -210,6 +212,7 @@ describe('WebsiteStack with a domain still on another distribution', () => {
   });
   const stack = new WebsiteStack(app, 'website', {
     apiEndpoint: 'https://api.example.com',
+    vapidPublicKey: 'vapid-public-key',
     crossRegionReferences: true,
     domain: {
       name: 'example.com',
@@ -251,12 +254,11 @@ describe('WebsiteStack without a domain', () => {
 });
 
 describe('configScript', () => {
-  test('that it sets the API endpoint the site reads', () => {
-    const window: { __runtime_configuration?: { apiEndpoint: string } } = {};
+  test('that it sets the API endpoint and VAPID public key the site reads', () => {
+    const window: { __runtime_configuration?: object } = {};
+    const config = { apiEndpoint: 'https://api.example.com', vapidPublicKey: 'vapid-public-key' };
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
-    new Function('window', configScript('https://api.example.com'))(window);
-    expect(window.__runtime_configuration).toEqual({
-      apiEndpoint: 'https://api.example.com',
-    });
+    new Function('window', configScript(config))(window);
+    expect(window.__runtime_configuration).toEqual(config);
   });
 });

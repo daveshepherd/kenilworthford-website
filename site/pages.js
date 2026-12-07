@@ -4,7 +4,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TITLE = 'Is Kenilworth ford flooded?';
 
 const PAGES = [
-  { filename: 'index.html', chunks: ['app', 'pwa', 'css', 'runtime', 'vendors'] },
+  { filename: 'index.html', chunks: ['app', 'notify', 'pwa', 'css', 'runtime', 'vendors'] },
   { filename: 'about.html', chunks: ['pwa', 'css', 'runtime'] },
   { filename: 'chart.html', chunks: ['chart', 'pwa', 'css', 'runtime', 'vendors'] },
   { filename: 'offline.html', chunks: ['pwa', 'css', 'runtime'], title: `Offline - ${TITLE}` },
