@@ -1,7 +1,7 @@
 import { existsSync } from 'fs';
 import { join } from 'path';
 import { App, Tags } from 'aws-cdk-lib';
-import { apiEndpoint, resolveStage, siteDomain } from './stage';
+import { apiEndpoint, configVapidPublicKey, resolveStage, siteDomain } from './stage';
 import { resolveVersion } from './version';
 import { WebsiteStack } from './website-stack';
 import { CertificateStack } from './website-stack/certificate-stack';
@@ -37,6 +37,7 @@ new WebsiteStack(app, 'KenilworthfordWebsite', {
     : undefined,
   env: { region: 'eu-west-2' },
   siteDirectory,
+  vapidPublicKey: configVapidPublicKey(stage),
   version,
 });
 

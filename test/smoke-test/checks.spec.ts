@@ -19,7 +19,7 @@ function site(overrides: Record<string, Route> = {}) {
     [`/${VERSION}/assets/app.css`]: {},
     [`/${VERSION}/assets/app.js`]: {},
     '/config.js': {
-      body: 'window.__runtime_configuration = {"apiEndpoint": "https://api.example.com"};',
+      body: 'window.__runtime_configuration = {"apiEndpoint": "https://api.example.com", "vapidPublicKey": "vapid-public-key"};',
     },
     '/sw.js': { headers: { 'cache-control': 'no-cache' } },
     '/manifest.webmanifest': {
@@ -43,6 +43,7 @@ function site(overrides: Record<string, Route> = {}) {
 
 const options = (fetch: typeof globalThis.fetch) => ({
   apiEndpoint: 'https://api.example.com',
+  vapidPublicKey: 'vapid-public-key',
   baseUrl: 'https://d111111abcdef8.cloudfront.net',
   fetch,
   intervalMs: 1,
@@ -101,11 +102,22 @@ describe('runSmokeTest', () => {
     ]);
   });
 
+  test('that config.js has no VAPID key where the stage doesn\'t offer notifications', async () => {
+    const without = { '/config.js': { body: 'window.__runtime_configuration = {"apiEndpoint": "https://api.example.com"};' } };
+    await expect(
+      runSmokeTest({ ...options(site(without).fetch), vapidPublicKey: undefined }),
+    ).resolves.toEqual([]);
+    await expect(runSmokeTest({ ...options(site().fetch), vapidPublicKey: undefined })).resolves.toEqual([
+      '/config.js has a VAPID public key, though the stage doesn\'t offer notifications',
+    ]);
+  });
+
   test.each<[string, Record<string, Route>, string]>([
     ['a missing asset', { [`/${VERSION}/assets/app.js`]: { status: 403 } }, `/${VERSION}/assets/app.js returned 403`],
     ['a page from another release', { '/chart.html': { body: '/2.0.0/' } }, `/chart.html doesn't reference release ${VERSION}`],
     ['a broken preview', { [`/?version=${VERSION}`]: { status: 404 } }, `/?version=${VERSION} returned 404`],
     ['config.js for another stage', { '/config.js': { body: '"https://api.other.com"' } }, '/config.js doesn\'t point at https://api.example.com'],
+    ['config.js without the VAPID key', { '/config.js': { body: '"https://api.example.com"' } }, '/config.js doesn\'t have the stage\'s VAPID public key'],
     ['a cached service worker', { '/sw.js': { headers: { 'cache-control': 'max-age=300' } } }, '/sw.js has Cache-Control "max-age=300", expected no-cache'],
     ['a manifest served as binary', { '/manifest.webmanifest': { body: '', headers: { 'content-type': 'binary/octet-stream' } } }, '/manifest.webmanifest has Content-Type "binary/octet-stream"'],
   ])('that it reports %s', async (_, overrides, failure) => {

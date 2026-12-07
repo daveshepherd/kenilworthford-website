@@ -186,15 +186,55 @@ p {
   color: var(--text);
 }
 
-/* twitter */
+/* notifications */
 
-.twitter-container {
-  font-size: 0.75em;
-  padding: 20px 0;
+.notify {
+  max-width: 600px;
+  margin: 0 auto 2rem;
   text-align: center;
 }
 
-.twitter-container iframe {
+.notify h2 {
+  margin-top: 0;
+}
+
+.notify-button {
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: #1f3c88;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.notify-button:hover,
+.notify-button:focus-visible {
+  background-color: #2b4fa8;
+}
+
+.notify-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.notify-button[aria-pressed="true"] {
+  background-color: #555555;
+}
+
+.notify-status {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  min-height: 1.2em;
+}
+
+/* The X follow button, which X's widget script puts in place of the link */
+.notify-x {
+  font-size: 0.9rem;
+}
+
+.notify-x iframe {
   vertical-align: -5px;
 }
 
