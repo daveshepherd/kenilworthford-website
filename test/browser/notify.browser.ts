@@ -113,6 +113,18 @@ test('that a subscribed browser shows notifications on and refreshes its subscri
   expect(requests[1].method()).toBe('POST');
 });
 
+test('that the control stays hidden where config.js has no VAPID key', async ({ page }) => {
+  await page.route('**/config.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.__runtime_configuration = ${JSON.stringify({ apiEndpoint: `${site.url}/api` })};`,
+    }),
+  );
+  await page.goto(`${site.url}/`);
+  await expect(page.locator('#fordStatus')).not.toHaveText('Loading...');
+  await expect(page.locator('#notify')).toBeHidden();
+});
+
 test('that a failed subscription leaves notifications off', async ({ page }) => {
   await routeSubscriptions(page, 502);
   await page.goto(`${site.url}/`);

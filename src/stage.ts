@@ -52,6 +52,26 @@ export function vapidPublicKey(stage: Stage): string {
   return VAPID_PUBLIC_KEYS[stage];
 }
 
+const PUSH_NOTIFICATIONS: Record<Stage, boolean> = {
+  local: true,
+  development: true,
+  // Off until web push has been tried out on development
+  production: false,
+};
+
+/**
+ * Whether the stage's site offers web push notifications. Off, config.js has
+ * no VAPID public key, so the "Notify me" control stays hidden.
+ */
+export function pushNotificationsEnabled(stage: Stage): boolean {
+  return PUSH_NOTIFICATIONS[stage];
+}
+
+/** The VAPID public key for the stage's config.js: none if notifications are off. */
+export function configVapidPublicKey(stage: Stage): string | undefined {
+  return pushNotificationsEnabled(stage) ? vapidPublicKey(stage) : undefined;
+}
+
 export interface SiteDomain {
   /** The domain, such as dev.kenilworthford.com. */
   name: string;

@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { runSmokeTest } from './checks';
-import { apiEndpoint, resolveStage, vapidPublicKey } from '../stage';
+import { apiEndpoint, configVapidPublicKey, resolveStage } from '../stage';
 
 // The outputs that `npx projen deploy` writes after cdk deploy
 const OUTPUTS_FILE = 'cdk.out/deploy-outputs.json';
@@ -19,7 +19,7 @@ async function main() {
     apiEndpoint: apiEndpoint(stage),
     baseUrl,
     log: (message) => console.log(`  ${message}`),
-    vapidPublicKey: vapidPublicKey(stage),
+    vapidPublicKey: configVapidPublicKey(stage),
     version: outputs.Version,
   });
   if (failures.length > 0) {

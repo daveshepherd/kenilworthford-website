@@ -254,6 +254,13 @@ describe('WebsiteStack without a domain', () => {
 });
 
 describe('configScript', () => {
+  test('that it leaves the VAPID public key out where there is none', () => {
+    const window: { __runtime_configuration?: object } = {};
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    new Function('window', configScript({ apiEndpoint: 'https://api.example.com' }))(window);
+    expect(window.__runtime_configuration).toEqual({ apiEndpoint: 'https://api.example.com' });
+  });
+
   test('that it sets the API endpoint and VAPID public key the site reads', () => {
     const window: { __runtime_configuration?: object } = {};
     const config = { apiEndpoint: 'https://api.example.com', vapidPublicKey: 'vapid-public-key' };

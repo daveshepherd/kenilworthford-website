@@ -32,8 +32,11 @@ export interface WebsiteStackProps extends StackProps {
   siteDirectory: string;
   /** The river-levels API the release's config.js points the site at. */
   apiEndpoint: string;
-  /** The stage's VAPID public key, for web push subscriptions, also in config.js. */
-  vapidPublicKey: string;
+  /**
+   * The stage's VAPID public key, for web push subscriptions, also in
+   * config.js. Without one, the site doesn't offer notifications.
+   */
+  vapidPublicKey?: string;
   /**
    * The domain the distribution serves, and its certificate (in us-east-1).
    * Without one, the site is only on its CloudFront domain.
@@ -63,8 +66,11 @@ export function configScript(config: RuntimeConfiguration): string {
 export interface RuntimeConfiguration {
   /** The river-levels API, for the ford's status and chart, and web push subscriptions. */
   apiEndpoint: string;
-  /** The stage's VAPID public key, which browsers subscribe to web push with. */
-  vapidPublicKey: string;
+  /**
+   * The stage's VAPID public key, which browsers subscribe to web push with.
+   * Left out where the stage doesn't offer notifications.
+   */
+  vapidPublicKey?: string;
 }
 
 /** How long browsers and CloudFront cache each kind of file. */

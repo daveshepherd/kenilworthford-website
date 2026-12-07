@@ -1,4 +1,11 @@
-import { apiEndpoint, resolveStage, siteDomain, vapidPublicKey } from '../src/stage';
+import {
+  apiEndpoint,
+  configVapidPublicKey,
+  pushNotificationsEnabled,
+  resolveStage,
+  siteDomain,
+  vapidPublicKey,
+} from '../src/stage';
 
 describe('resolveStage', () => {
   test('that an unset or blank STAGE is local', () => {
@@ -22,6 +29,21 @@ describe('apiEndpoint', () => {
 
   test.each(['local', 'development'] as const)('that %s uses the development API', (stage) => {
     expect(apiEndpoint(stage)).toBe('https://api.dev.kenilworthford.com');
+  });
+});
+
+describe('pushNotificationsEnabled', () => {
+  test.each([
+    ['local', true],
+    ['development', true],
+    ['production', false],
+  ] as const)('that %s offers notifications: %s', (stage, enabled) => {
+    expect(pushNotificationsEnabled(stage)).toBe(enabled);
+  });
+
+  test('that config.js gets the key only where notifications are on', () => {
+    expect(configVapidPublicKey('development')).toBe(vapidPublicKey('development'));
+    expect(configVapidPublicKey('production')).toBeUndefined();
   });
 });
 

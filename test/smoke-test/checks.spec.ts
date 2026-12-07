@@ -102,6 +102,16 @@ describe('runSmokeTest', () => {
     ]);
   });
 
+  test('that config.js has no VAPID key where the stage doesn\'t offer notifications', async () => {
+    const without = { '/config.js': { body: 'window.__runtime_configuration = {"apiEndpoint": "https://api.example.com"};' } };
+    await expect(
+      runSmokeTest({ ...options(site(without).fetch), vapidPublicKey: undefined }),
+    ).resolves.toEqual([]);
+    await expect(runSmokeTest({ ...options(site().fetch), vapidPublicKey: undefined })).resolves.toEqual([
+      '/config.js has a VAPID public key, though the stage doesn\'t offer notifications',
+    ]);
+  });
+
   test.each<[string, Record<string, Route>, string]>([
     ['a missing asset', { [`/${VERSION}/assets/app.js`]: { status: 403 } }, `/${VERSION}/assets/app.js returned 403`],
     ['a page from another release', { '/chart.html': { body: '/2.0.0/' } }, `/chart.html doesn't reference release ${VERSION}`],
