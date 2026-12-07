@@ -1,3 +1,4 @@
+import { PullRequestLintTrigger } from 'projen/lib/github';
 import { NodePackageManager } from 'projen/lib/javascript';
 import { CdkTypeScriptApp } from 'projen-modules';
 
@@ -45,6 +46,13 @@ const project = new CdkTypeScriptApp({
     'workbox-webpack-plugin',
   ],
   gitignore: ['/dist/site-dev/'],
+  githubOptions: {
+    pullRequestLintOptions: {
+      // GitHub blocks pull_request_target on public repositories by default,
+      // and checking the title needs no secrets or write token.
+      trigger: PullRequestLintTrigger.PULL_REQUEST,
+    },
+  },
   license: 'MIT',
   // Releases before the move to CDK were 1.x, deployed from a laptop
   majorVersion: 2,
