@@ -25,6 +25,13 @@ module.exports = merge(common({
       patterns: [
         { from: './src/test-api', to: 'api' },
         { from: './src/test-api/config.js', to: '' },
+        // The production service worker is only built for releases, so the
+        // dev server's is just the web push handlers
+        {
+          from: './src/js/push-sw.js',
+          to: 'sw.js',
+          transform: (content) => content.toString().replaceAll('__PUBLIC_PATH__', publicPath),
+        },
       ],
     }),
     ...pagePlugins({ publicPath, titleSuffix: ' (DEV)' }),

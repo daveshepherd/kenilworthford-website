@@ -14,6 +14,7 @@ module.exports = function commonConfig({ outputPath, publicPath }) {
     entry: {
       app: './src/js/index.js',
       chart: './src/js/chart.js',
+      notify: './src/js/notify.js',
       pwa: './src/js/pwa.js',
       css: './src/css/style.css',
     },

@@ -74,6 +74,18 @@ const PAGES = ['index.html', 'about.html', 'chart.html', 'offline.html'];
     expect(sw).not.toContain('NavigationRoute');
   });
 
+  test('that the push notification handlers the service worker imports are in the release', () => {
+    const imports = [...read('sw.js').matchAll(/importScripts\("([^"]+)"\)/g)].map(([, url]) => url);
+    expect(imports).toEqual([
+      expect.stringMatching(new RegExp(`^/${version}/assets/push-sw\\.[0-9a-f]+\\.js$`)),
+    ]);
+    expect(exists(imports[0])).toBe(true);
+    // The notification icon is a versioned path, not the placeholder
+    const pushWorker = read(imports[0].slice(`/${version}/`.length));
+    expect(pushWorker).not.toContain('__PUBLIC_PATH__');
+    expect(pushWorker).toContain(`/${version}/assets/icon-192.png`);
+  });
+
   test('that the Workbox runtime the service worker imports is in the release', () => {
     // GenerateSW loads it as an AMD module: define(["./workbox-<hash>"], ...)
     const imports = [...read('sw.js').matchAll(/define\(\["\.\/(workbox-[^"]+)"/g)].map(

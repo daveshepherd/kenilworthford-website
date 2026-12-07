@@ -48,9 +48,15 @@
       <p id="lastUpdated" class="timestamp"></p>
     </div>
 
-    <div class="twitter-container">
-      <p>Get notified when the ford floods: <a href="https://twitter.com/kenilworthford?ref_src=twsrc%5Etfw" class="twitter-follow-button" data-show-count="false">Follow @kenilworthford</a></p>
-    </div>
+    <section class="notify" aria-labelledby="notifyHeading">
+      <h2 id="notifyHeading">Get notified</h2>
+      <p>Find out when the ford floods, becomes impassable or clears.</p>
+      <div id="notify" hidden>
+        <button id="notifyButton" type="button" class="notify-button" aria-pressed="false">Notify me on this device</button>
+        <p id="notifyStatus" class="notify-status" role="status"></p>
+      </div>
+      <p class="notify-x">Or get the same updates on X: <a href="https://x.com/kenilworthford" class="twitter-follow-button" data-show-count="false">Follow @kenilworthford</a></p>
+    </section>
   </main>
 </body>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
