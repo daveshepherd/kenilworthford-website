@@ -176,6 +176,12 @@ p {
 .direction-icon {
   font-size: 2.5em;
   color: inherit;
+  /* Until the icon font loads, or if it doesn't, the icon is its name as
+     text, such as "trending_down", which would push the page wider than a
+     phone's screen */
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
 }
 
 /* Timestamp */
