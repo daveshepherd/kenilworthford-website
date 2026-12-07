@@ -64,7 +64,7 @@ test.describe('on a small phone', () => {
       const tooWide = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;
         if (document.documentElement.scrollWidth <= width) return [];
-        return [...document.querySelectorAll('body *')]
+        return Array.from(document.querySelectorAll('body *'))
           .filter((element) => element.getBoundingClientRect().right > width)
           .map((element) => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`
             + `${element.className ? `.${String(element.className).split(' ').join('.')}` : ''}`
