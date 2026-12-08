@@ -1,3 +1,5 @@
+import { API_CACHE, cachedJSON, fetchJSON } from './api-cache';
+
 // Native JavaScript replacement using Intl.RelativeTimeFormat
 function formatTimeAgo(date) {
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -11,14 +13,6 @@ function formatTimeAgo(date) {
   if (diffHour > 0) return rtf.format(-diffHour, "hour");
   if (diffMin > 0) return rtf.format(-diffMin, "minute");
   return rtf.format(-diffSec, "second");
-}
-
-// Native fetch replacement for $.getJSON
-function getJSON(url, callback) {
-  fetch(url)
-    .then((response) => response.json())
-    .then((data) => callback(data))
-    .catch((error) => console.error("Error fetching data:", error));
 }
 
 const HOUR = 3600000;
@@ -37,6 +31,8 @@ let backgroundStartTime = null;
 let isBackgrounded = false;
 let lastHeartbeat = Date.now();
 let consecutiveFailedHeartbeats = 0;
+// Whether the page shows a status from the network, rather than the cache
+let showingFreshStatus = false;
 
 // Heartbeat system to detect when timers have been completely suspended
 function startHeartbeat() {
@@ -96,12 +92,43 @@ function forceRefreshWithIndicator(reason = "") {
   fetchStatus();
 }
 
-// Fetch and update status data
+// Fetch and update status data. If the network fails, the page keeps what it
+// shows, which may be the last known status from the cache.
 function fetchStatus() {
-  getJSON(readingsApi, function (result) {
-    lastUpdateTime = Date.now();
-    consecutiveFailedHeartbeats = 0; // Reset on successful update
-    updateStatusDisplay(result);
+  fetchJSON(readingsApi)
+    .then(function (result) {
+      lastUpdateTime = Date.now();
+      consecutiveFailedHeartbeats = 0; // Reset on successful update
+      showingFreshStatus = true;
+      updateStatusDisplay(result);
+    })
+    .catch((error) => console.error("Error fetching data:", error));
+}
+
+// Show the last known status straight away, until the network answers. Its
+// time shows how old it is, and it shows as unavailable after 3 hours.
+function showCachedStatus() {
+  cachedJSON(readingsApi).then(function (result) {
+    if (result && !showingFreshStatus) {
+      updateStatusDisplay(result);
+    }
+  });
+}
+
+// The service worker refreshes the cached status when a push says the ford's
+// state has changed, and tells the open pages
+function listenForStatusUpdates() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "api-updated" && event.data.cacheName === API_CACHE) {
+      cachedJSON(readingsApi).then(function (result) {
+        if (result) {
+          lastUpdateTime = Date.now();
+          showingFreshStatus = true;
+          updateStatusDisplay(result);
+        }
+      });
+    }
   });
 }
 
@@ -331,6 +358,8 @@ function initializeStatus() {
 
   // Initial fetch when page loads
   document.addEventListener("DOMContentLoaded", function () {
+    showCachedStatus();
+    listenForStatusUpdates();
     fetchStatus();
     scheduleNextUpdate();
     startHeartbeat();
