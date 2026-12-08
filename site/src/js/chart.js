@@ -1,12 +1,25 @@
 // Lazy load Highcharts to reduce initial bundle size
 // This eliminates the webpack size warning and improves performance
 
-// Use native fetch instead of Highcharts.getJSON
+import { cachedJSON, fetchJSON } from './api-cache';
+
+// The chart's data from the network, or the last data cached if the network
+// fails, such as offline. Says so in the chart's place if there's neither.
 function getJSON(url, callback) {
-  fetch(url)
-    .then(response => response.json())
-    .then(data => callback(data))
-    .catch(error => console.error('Error fetching chart data:', error));
+  fetchJSON(url, { timeoutMs: 8000 })
+    .catch(async (error) => {
+      console.error('Error fetching chart data:', error);
+      const cached = await cachedJSON(url);
+      if (!cached) throw error;
+      return cached;
+    })
+    .then(callback)
+    .catch(() => {
+      const container = document.getElementById('container');
+      if (container) {
+        container.innerHTML = '<div class="chart-message error">❌ Couldn\'t load the chart\'s data</div>';
+      }
+    });
 }
 
 // Show loading state while chart library loads
