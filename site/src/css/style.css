@@ -201,47 +201,66 @@ p {
 }
 
 .notify h2 {
+  font-size: 1.15rem;
   margin-top: 0;
+  margin-bottom: 0.5rem;
 }
 
-.notify-button {
+.container .notify p {
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+}
+
+/* Notifications on this device and on X, side by side, as equals. They stack
+   on a narrow screen. */
+.notify-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Outline buttons, so they don't compete with the ford's status */
+.notify .notify-button {
+  display: inline-block;
   font: inherit;
-  font-size: 1.05rem;
-  padding: 0.6rem 1.4rem;
-  border: 0;
+  font-size: 1rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--link);
   border-radius: 6px;
-  background-color: #1f3c88;
-  color: #ffffff;
+  background-color: transparent;
+  color: var(--link);
+  text-decoration: none;
   cursor: pointer;
 }
 
-.notify-button:hover,
-.notify-button:focus-visible {
-  background-color: #2b4fa8;
+.notify .notify-button:hover,
+.notify .notify-button:focus-visible {
+  background-color: var(--link);
+  color: var(--bg);
 }
 
-.notify-button:disabled {
+.notify .notify-button:disabled {
   opacity: 0.6;
   cursor: progress;
 }
 
-.notify-button[aria-pressed="true"] {
-  background-color: #555555;
+.notify .notify-button[aria-pressed="true"] {
+  border-color: var(--text-muted);
+  color: var(--text-muted);
 }
 
-.notify-status {
-  margin-top: 0.75rem;
+.notify .notify-button[aria-pressed="true"]:hover,
+.notify .notify-button[aria-pressed="true"]:focus-visible {
+  background-color: var(--text-muted);
+  color: var(--bg);
+}
+
+.container .notify .notify-status {
+  margin: 0.75rem 0 0;
   font-size: 0.95rem;
   min-height: 1.2em;
-}
-
-/* The X follow button, which X's widget script puts in place of the link */
-.notify-x {
-  font-size: 0.9rem;
-}
-
-.notify-x iframe {
-  vertical-align: -5px;
+  color: var(--text);
 }
 
 /* Chart */
