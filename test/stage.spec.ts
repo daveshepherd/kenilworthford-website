@@ -36,14 +36,15 @@ describe('pushNotificationsEnabled', () => {
   test.each([
     ['local', true],
     ['development', true],
-    ['production', false],
+    ['production', true],
   ] as const)('that %s offers notifications: %s', (stage, enabled) => {
     expect(pushNotificationsEnabled(stage)).toBe(enabled);
   });
 
-  test('that config.js gets the key only where notifications are on', () => {
-    expect(configVapidPublicKey('development')).toBe(vapidPublicKey('development'));
-    expect(configVapidPublicKey('production')).toBeUndefined();
+  test('that config.js gets each stage\'s key where notifications are on', () => {
+    for (const stage of ['local', 'development', 'production'] as const) {
+      expect(configVapidPublicKey(stage)).toBe(vapidPublicKey(stage));
+    }
   });
 });
 
