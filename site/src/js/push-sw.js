@@ -29,6 +29,20 @@ async function refreshCachedStatus() {
   }
 }
 
+/**
+ * Shows a dot on the installed app's icon while the ford is flooded or
+ * impassable, and clears it otherwise. Where the Badging API isn't supported,
+ * or the site isn't installed, it does nothing.
+ */
+async function updateAppBadge(state) {
+  if (!state || !('setAppBadge' in self.navigator)) return;
+  if (state === 'flooded' || state === 'impassable') {
+    await self.navigator.setAppBadge();
+  } else {
+    await self.navigator.clearAppBadge();
+  }
+}
+
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -38,6 +52,7 @@ self.addEventListener('push', (event) => {
   }
   event.waitUntil(Promise.all([
     refreshCachedStatus().catch((error) => console.error('Error refreshing the cached status:', error)),
+    updateAppBadge(data.state).catch((error) => console.error('Error updating the app badge:', error)),
     self.registration.showNotification(data.title || 'Kenilworth ford', {
       body: data.body || '',
       icon: '__PUBLIC_PATH__assets/icon-192.png',

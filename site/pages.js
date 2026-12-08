@@ -20,6 +20,9 @@ module.exports = function pagePlugins({ publicPath, titleSuffix = '' }) {
       patterns: [
         { from: './src/images/icon-192.png', to: 'assets/icon-192.png' },
         { from: './src/images/icon-512.png', to: 'assets/icon-512.png' },
+        // The install prompt's screenshots: npx projen site:screenshots
+        { from: './src/images/screenshot-narrow.png', to: 'assets/screenshot-narrow.png' },
+        { from: './src/images/screenshot-wide.png', to: 'assets/screenshot-wide.png' },
       ],
     }),
     new HtmlWebpackPlugin({

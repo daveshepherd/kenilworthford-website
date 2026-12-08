@@ -87,6 +87,16 @@ project.addTask('site:serve', {
   exec: 'webpack serve --config site/webpack.dev.js',
 });
 
+// The web app manifest's screenshots, for the install prompt. Run after a
+// design change, and commit the images.
+project.addTask('site:screenshots', {
+  description: 'Take the web app manifest\'s screenshots (needs site:build first)',
+  steps: [
+    { exec: 'playwright install chromium' },
+    { exec: 'ts-node --project test/tsconfig.json test/browser/manifest-screenshots.ts' },
+  ],
+});
+
 // Deploy, then check the site CloudFront serves is the release just deployed.
 // A failed check fails the deploy job, so a broken development deploy stops
 // the release before production.

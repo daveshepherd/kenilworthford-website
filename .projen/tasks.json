@@ -313,6 +313,18 @@
         }
       ]
     },
+    "site:screenshots": {
+      "name": "site:screenshots",
+      "description": "Take the web app manifest's screenshots (needs site:build first)",
+      "steps": [
+        {
+          "exec": "playwright install chromium"
+        },
+        {
+          "exec": "ts-node --project test/tsconfig.json test/browser/manifest-screenshots.ts"
+        }
+      ]
+    },
     "site:serve": {
       "name": "site:serve",
       "description": "Serve the website locally, with canned API responses",
