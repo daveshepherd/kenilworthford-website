@@ -15,6 +15,7 @@ This is a projen project (`CdkTypeScriptApp` from `projen-modules`). **`.projenr
 | Full build (site build, synth, typecheck, tests, eslint) | `npx projen build` |
 | Build the site only | `npx projen site:build` |
 | Local dev server | `npx projen site:serve` |
+| Retake the manifest's install screenshots (needs the site built) | `npx projen site:screenshots` |
 | Unit tests | `npx jest` (site build tests skip unless the site is built) |
 | Browser tests (Playwright, needs the site built) | `npx projen test:browser` |
 | Deploy and smoke test (**deploys to AWS**) | `npx projen deploy` |

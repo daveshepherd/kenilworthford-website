@@ -20,6 +20,7 @@
     "pre-compile": "projen pre-compile",
     "release": "projen release",
     "site:build": "projen site:build",
+    "site:screenshots": "projen site:screenshots",
     "site:serve": "projen site:serve",
     "smoke-test": "projen smoke-test",
     "synth": "projen synth",

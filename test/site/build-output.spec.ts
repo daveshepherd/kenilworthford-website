@@ -54,8 +54,21 @@ const PAGES = ['index.html', 'about.html', 'chart.html', 'offline.html'];
   test('that the manifest\'s icons are in the release', () => {
     const manifest = JSON.parse(read('manifest.webmanifest'));
     expect(manifest.icons.length).toBeGreaterThan(0);
-    for (const icon of manifest.icons) {
+    const shortcutIcons = manifest.shortcuts.flatMap((shortcut: { icons?: object[] }) => shortcut.icons ?? []);
+    for (const icon of [...manifest.icons, ...shortcutIcons]) {
       expect(exists(icon.src)).toBe(true);
+    }
+  });
+
+  test('that the manifest\'s screenshots are in the release, at the sizes it gives', () => {
+    const manifest = JSON.parse(read('manifest.webmanifest'));
+    expect(manifest.screenshots.map((screenshot: { form_factor: string }) => screenshot.form_factor).sort())
+      .toEqual(['narrow', 'wide']);
+    for (const screenshot of manifest.screenshots) {
+      expect(exists(screenshot.src)).toBe(true);
+      // A PNG's width and height are in its header, at bytes 16 to 24
+      const png = readFileSync(join(releaseDir, screenshot.src.slice(`/${version}/`.length)));
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(screenshot.sizes);
     }
   });
 

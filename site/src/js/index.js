@@ -16,93 +16,40 @@ function formatTimeAgo(date) {
 }
 
 const HOUR = 3600000;
-const UPDATE_INTERVAL = 15 * 60000; // 15 minutes
-const STALE_THRESHOLD = 5 * 60000; // 5 minutes - when to consider data stale on tab focus
-const AGGRESSIVE_THROTTLE_THRESHOLD = 30 * 60000; // 30 minutes - detect aggressive throttling
-const HEARTBEAT_INTERVAL = 30000; // 30 seconds - check if we're still alive
-const EXTREME_STALE_THRESHOLD = 60 * 60000; // 1 hour - definitely needs refresh
+// How often to fetch the status while the page is visible
+const REFRESH_INTERVAL = 15 * 60000;
+// When the page is shown again, fetch the status if it's older than this
+const REFRESH_WHEN_SHOWN_AFTER = 60000;
+// How often to update the reading's age, such as "5 minutes ago"
+const AGE_INTERVAL = 60000;
 
-let readingsApi = `${window.__runtime_configuration.apiEndpoint}/status`;
-let updateTimer = null;
-let heartbeatTimer = null;
-let lastUpdateTime = 0;
-let lastVisibilityChange = Date.now();
-let backgroundStartTime = null;
-let isBackgrounded = false;
-let lastHeartbeat = Date.now();
-let consecutiveFailedHeartbeats = 0;
+const readingsApi = `${window.__runtime_configuration.apiEndpoint}/status`;
+let refreshTimer = null;
+let lastFetchTime = 0;
+let lastResult = null;
 // Whether the page shows a status from the network, rather than the cache
 let showingFreshStatus = false;
-
-// Heartbeat system to detect when timers have been completely suspended
-function startHeartbeat() {
-  heartbeatTimer = setInterval(() => {
-    const now = Date.now();
-    const timeSinceLastHeartbeat = now - lastHeartbeat;
-
-    // If more than 2x the heartbeat interval has passed, we were likely suspended
-    if (timeSinceLastHeartbeat > HEARTBEAT_INTERVAL * 2) {
-      consecutiveFailedHeartbeats++;
-      console.log(
-        "Heartbeat suspension detected:",
-        Math.round(timeSinceLastHeartbeat / 1000),
-        "seconds",
-      );
-
-      // If we've been suspended, force a status refresh
-      const timeSinceUpdate = now - lastUpdateTime;
-      if (timeSinceUpdate > STALE_THRESHOLD) {
-        console.log("Forcing refresh due to heartbeat suspension");
-        fetchStatus();
-      }
-    } else {
-      consecutiveFailedHeartbeats = 0;
-    }
-
-    lastHeartbeat = now;
-  }, HEARTBEAT_INTERVAL);
-}
-
-function stopHeartbeat() {
-  if (heartbeatTimer) {
-    clearInterval(heartbeatTimer);
-    heartbeatTimer = null;
-  }
-}
-
-// Enhanced data freshness check
-function isDataFresh() {
-  const now = Date.now();
-  const timeSinceUpdate = now - lastUpdateTime;
-
-  // Consider data stale if:
-  // 1. More than STALE_THRESHOLD has passed, OR
-  // 2. We've had failed heartbeats (indicating suspension), OR
-  // 3. It's been over an hour (extreme case)
-  return (
-    timeSinceUpdate <= STALE_THRESHOLD &&
-    consecutiveFailedHeartbeats === 0 &&
-    timeSinceUpdate <= EXTREME_STALE_THRESHOLD
-  );
-}
-
-// Force refresh with logging
-function forceRefreshWithIndicator(reason = "") {
-  console.log("Forcing refresh:", reason);
-  fetchStatus();
-}
 
 // Fetch and update status data. If the network fails, the page keeps what it
 // shows, which may be the last known status from the cache.
 function fetchStatus() {
   fetchJSON(readingsApi)
     .then(function (result) {
-      lastUpdateTime = Date.now();
-      consecutiveFailedHeartbeats = 0; // Reset on successful update
-      showingFreshStatus = true;
-      updateStatusDisplay(result);
+      lastFetchTime = Date.now();
+      showFreshStatus(result);
     })
     .catch((error) => console.error("Error fetching data:", error));
+}
+
+function showFreshStatus(result) {
+  showingFreshStatus = true;
+  showStatus(result);
+  updateAppBadge(result);
+}
+
+function showStatus(result) {
+  lastResult = result;
+  updateStatusDisplay(result);
 }
 
 // Show the last known status straight away, until the network answers. Its
@@ -110,7 +57,7 @@ function fetchStatus() {
 function showCachedStatus() {
   cachedJSON(readingsApi).then(function (result) {
     if (result && !showingFreshStatus) {
-      updateStatusDisplay(result);
+      showStatus(result);
     }
   });
 }
@@ -123,13 +70,23 @@ function listenForStatusUpdates() {
     if (event.data && event.data.type === "api-updated" && event.data.cacheName === API_CACHE) {
       cachedJSON(readingsApi).then(function (result) {
         if (result) {
-          lastUpdateTime = Date.now();
-          showingFreshStatus = true;
-          updateStatusDisplay(result);
+          lastFetchTime = Date.now();
+          showFreshStatus(result);
         }
       });
     }
   });
+}
+
+// A dot on the installed app's icon while the ford is flooded or impassable,
+// as the service worker sets when a push arrives. This keeps it right when a
+// push was missed.
+function updateAppBadge(result) {
+  if (!("setAppBadge" in navigator)) return;
+  const recent = Date.now() - new Date(result.lastUpdate).getTime() <= HOUR * 3;
+  const flooded = result.state === "flooded" || result.state === "impassable";
+  const update = recent && flooded ? navigator.setAppBadge() : navigator.clearAppBadge();
+  update.catch((error) => console.error("Error updating the app badge:", error));
 }
 
 // Update the DOM with status data
@@ -175,196 +132,53 @@ function updateStatusDisplay(result) {
   }
 }
 
-// Schedule the next update with throttling detection
-function scheduleNextUpdate() {
-  clearTimeout(updateTimer);
-  updateTimer = setTimeout(() => {
-    // Check if we've been throttled before executing
-    checkTimerThrottling();
-
-    if (!document.hidden && !isBackgrounded) {
-      fetchStatus();
-    }
-    scheduleNextUpdate();
-  }, UPDATE_INTERVAL);
-}
-
-// Handle page visibility changes (tab switching)
-function handleVisibilityChange() {
-  const now = Date.now();
-
-  if (document.hidden) {
-    // Tab is now hidden
-    isBackgrounded = true;
-    backgroundStartTime = now;
-    clearTimeout(updateTimer);
-    stopHeartbeat();
-    console.log("Tab backgrounded at", new Date(now).toLocaleTimeString());
-  } else {
-    // Tab is now visible
-    const wasBackgrounded = isBackgrounded;
-    const backgroundDuration = backgroundStartTime
-      ? now - backgroundStartTime
-      : 0;
-
-    isBackgrounded = false;
-    backgroundStartTime = null;
-    lastVisibilityChange = now;
-
-    if (wasBackgrounded) {
-      console.log(
-        "Tab foregrounded after",
-        Math.round(backgroundDuration / 1000),
-        "seconds",
-      );
-    }
-
-    // Always refresh when coming back from background on mobile (aggressive approach)
-    const timeSinceUpdate = now - lastUpdateTime;
-    const isMobile =
-      /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent,
-      );
-
-    const shouldRefresh =
-      !isDataFresh() ||
-      wasBackgrounded ||
-      backgroundDuration > STALE_THRESHOLD ||
-      (isMobile && backgroundDuration > 60000); // 1 minute on mobile
-
-    if (shouldRefresh) {
-      const reason = `stale for ${Math.round(timeSinceUpdate / 1000)}s, backgrounded for ${Math.round(backgroundDuration / 1000)}s`;
-      forceRefreshWithIndicator(reason);
-    } else {
-      fetchStatus(); // Still refresh, just without the visual indicator
-    }
-
-    // Resume regular updates and heartbeat
-    scheduleNextUpdate();
-    startHeartbeat();
-  }
-}
-
-// Additional focus/blur handlers for better mobile support
-function handleWindowFocus() {
-  const now = Date.now();
-  const timeSinceUpdate = now - lastUpdateTime;
-  const isMobile =
-    /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-      navigator.userAgent,
-    );
-
-  // Be more aggressive on mobile - always refresh if it's been more than 2 minutes
-  const mobileThreshold = isMobile ? 2 * 60000 : STALE_THRESHOLD;
-
-  if (timeSinceUpdate > mobileThreshold || isBackgrounded || !isDataFresh()) {
-    const reason = `window focus - stale for ${Math.round(timeSinceUpdate / 1000)}s (mobile: ${isMobile})`;
-    console.log("Window focused, forcing refresh:", reason);
-    forceRefreshWithIndicator(reason);
-    scheduleNextUpdate();
-    startHeartbeat();
-
-    // Reset background state
-    isBackgrounded = false;
-    backgroundStartTime = null;
-  }
-}
-
-function handleWindowBlur() {
-  console.log("Window blurred");
-  isBackgrounded = true;
-  backgroundStartTime = Date.now();
-  clearTimeout(updateTimer);
-  stopHeartbeat();
-}
-
-// Detect if timers have been throttled (mobile Safari, Chrome background tabs)
-function checkTimerThrottling() {
-  const now = Date.now();
-  const expectedInterval = UPDATE_INTERVAL;
-  const actualInterval = now - lastVisibilityChange;
-
-  // If our timer is running but we're way behind schedule, we might be throttled
-  if (
-    !document.hidden &&
-    !isBackgrounded &&
-    actualInterval > expectedInterval * 2
-  ) {
-    console.log("Timer throttling detected, forcing refresh");
+// Fetch the status every 15 minutes while the page is visible. Browsers pause
+// or slow timers in hidden pages, so instead of relying on them, the page
+// fetches the status when it's shown again.
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(function () {
     fetchStatus();
-    scheduleNextUpdate();
-  }
-
-  lastVisibilityChange = now;
+    scheduleRefresh();
+  }, REFRESH_INTERVAL);
 }
 
-// Initialize the status system
+function handleShown() {
+  if (Date.now() - lastFetchTime > REFRESH_WHEN_SHOWN_AFTER) {
+    fetchStatus();
+  }
+  scheduleRefresh();
+}
+
 function initializeStatus() {
-  // Set up page visibility listener for tab switching
-  if (typeof document.hidden !== "undefined") {
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-  }
-
-  // Additional focus/blur listeners for better mobile and desktop support
-  window.addEventListener("focus", handleWindowFocus);
-  window.addEventListener("blur", handleWindowBlur);
-
-  // Page focus/blur for iOS Safari compatibility
-  window.addEventListener("pageshow", handleWindowFocus);
-  window.addEventListener("pagehide", handleWindowBlur);
-
-  // More aggressive interaction detection for mobile
-  const interactionEvents = [
-    "mousedown",
-    "touchstart",
-    "click",
-    "scroll",
-    "keydown",
-  ];
-  let lastInteraction = Date.now();
-
-  interactionEvents.forEach((eventType) => {
-    document.addEventListener(
-      eventType,
-      function () {
-        const now = Date.now();
-        const timeSinceUpdate = now - lastUpdateTime;
-        const timeSinceLastInteraction = now - lastInteraction;
-
-        // Only check if it's been a while since last interaction (avoid spam)
-        if (timeSinceLastInteraction > 5000) {
-          lastInteraction = now;
-
-          if (!isDataFresh()) {
-            const reason = `${eventType} interaction - data stale for ${Math.round(timeSinceUpdate / 1000)}s`;
-            console.log("User interaction detected:", reason);
-            forceRefreshWithIndicator(reason);
-          }
-        }
-      },
-      { passive: true },
-    );
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      clearTimeout(refreshTimer);
+    } else {
+      handleShown();
+    }
   });
+  // A page restored from the back/forward cache
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      handleShown();
+    }
+  });
+  window.addEventListener("online", fetchStatus);
 
-  // Network change detection (mobile switching between wifi/cellular)
-  if ("onLine" in navigator) {
-    window.addEventListener("online", function () {
-      console.log("Network reconnected");
-      if (!isDataFresh()) {
-        forceRefreshWithIndicator("network reconnected");
-      }
-    });
-  }
+  // Keep the reading's age current, and show it as unavailable once it's old
+  setInterval(function () {
+    if (lastResult && !document.hidden) {
+      updateStatusDisplay(lastResult);
+    }
+  }, AGE_INTERVAL);
 
-  // Initial fetch when page loads
   document.addEventListener("DOMContentLoaded", function () {
     showCachedStatus();
     listenForStatusUpdates();
     fetchStatus();
-    scheduleNextUpdate();
-    startHeartbeat();
+    scheduleRefresh();
   });
 }
 
-// Start the system
 initializeStatus();
