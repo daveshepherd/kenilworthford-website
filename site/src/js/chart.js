@@ -13,7 +13,7 @@ function getJSON(url, callback) {
 function showLoadingState() {
   const container = document.getElementById('container');
   if (container) {
-    container.innerHTML = '<div style="text-align: center; padding: 50px; color: #666;">📊 Loading chart...</div>';
+    container.innerHTML = '<div class="chart-message">📊 Loading chart...</div>';
   }
 }
 
@@ -26,11 +26,13 @@ async function initializeChart() {
     const HighchartsModule = await import('highcharts/highstock');
     const Highcharts = HighchartsModule.default;
     
-    // Import and initialize modules
+    // Import and initialize modules. The adaptive theme follows the system's
+    // light or dark mode, as the site's CSS does.
     const [exportingModule, exportDataModule, accessibilityModule] = await Promise.all([
       import('highcharts/modules/exporting'),
       import('highcharts/modules/export-data'),
-      import('highcharts/modules/accessibility')
+      import('highcharts/modules/accessibility'),
+      import('highcharts/themes/adaptive'),
     ]);
     
     // Initialize modules - handle different export patterns
@@ -61,7 +63,7 @@ async function initializeChart() {
     console.error('Error loading chart library:', error);
     const container = document.getElementById('container');
     if (container) {
-      container.innerHTML = '<div style="text-align: center; padding: 50px; color: #d32f2f;">❌ Error loading chart</div>';
+      container.innerHTML = '<div class="chart-message error">❌ Error loading chart</div>';
     }
   }
 }
@@ -86,6 +88,8 @@ function loadChartData(Highcharts) {
     // Create the stock chart
     Highcharts.stockChart("container", {
       chart: {
+        // The page's own background, light or dark
+        backgroundColor: "transparent",
         height: 400,
       },
       rangeSelector: {

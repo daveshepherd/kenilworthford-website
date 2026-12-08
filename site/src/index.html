@@ -5,7 +5,9 @@
   <link rel="icon" href="<%= require('./images/favicon.png') %>">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="<%= htmlWebpackPlugin.files.publicPath %>assets/icon-192.png">
-  <meta name="theme-color" content="#1f3c88">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1f3c88" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <meta name="Description" content="Flood information for the Kenilworth ford">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -51,13 +53,14 @@
     <section class="notify" aria-labelledby="notifyHeading">
       <h2 id="notifyHeading">Get notified</h2>
       <p>Find out when the ford floods, becomes impassable or clears.</p>
-      <div id="notify" hidden>
-        <button id="notifyButton" type="button" class="notify-button" aria-pressed="false">Notify me on this device</button>
-        <p id="notifyStatus" class="notify-status" role="status"></p>
+      <div class="notify-options">
+        <div id="notify" hidden>
+          <button id="notifyButton" type="button" class="notify-button" aria-pressed="false">Notify me on this device</button>
+        </div>
+        <a href="https://x.com/kenilworthford" class="notify-button">Follow @kenilworthford on X</a>
       </div>
-      <p class="notify-x">Or get the same updates on X: <a href="https://x.com/kenilworthford" class="twitter-follow-button" data-show-count="false">Follow @kenilworthford</a></p>
+      <p id="notifyStatus" class="notify-status" role="status"></p>
     </section>
   </main>
 </body>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </html>

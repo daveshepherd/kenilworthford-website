@@ -1,3 +1,2 @@
 * Testing
-* responsive CSS/dark mode
-* Handle dark mode consistently: Highcharts 13 follows the system colour scheme by default (palette.colorScheme 'light dark'), so the chart goes dark while the page stays light. Either pin it with palette: { colorScheme: 'light' } in site/src/js/chart.js, or add dark mode to the site and let the chart follow
+* Think about visual snapshot testing with Percy: screenshots of each page in light and dark mode, at desktop and phone widths, compared on each pull request, to catch layout and colour changes the browser tests don't check
