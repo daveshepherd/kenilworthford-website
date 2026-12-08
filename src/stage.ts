@@ -55,8 +55,7 @@ export function vapidPublicKey(stage: Stage): string {
 const PUSH_NOTIFICATIONS: Record<Stage, boolean> = {
   local: true,
   development: true,
-  // Off until web push has been tried out on development
-  production: false,
+  production: true,
 };
 
 /**
