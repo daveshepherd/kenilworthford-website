@@ -5,6 +5,7 @@ import { apiEndpoint, configVapidPublicKey, resolveStage, siteDomain } from './s
 import { resolveVersion } from './version';
 import { WebsiteStack } from './website-stack';
 import { CertificateStack } from './website-stack/certificate-stack';
+import { FailoverStack } from './website-stack/failover-stack';
 
 const app = new App();
 const stage = resolveStage();
@@ -29,17 +30,30 @@ const certificateStack = domain
   })
   : undefined;
 
-new WebsiteStack(app, 'KenilworthfordWebsite', {
-  apiEndpoint: apiEndpoint(stage),
-  crossRegionReferences: !!certificateStack,
+// A copy of the site in a second region, which the distribution falls back to
+const config = { apiEndpoint: apiEndpoint(stage), vapidPublicKey: configVapidPublicKey(stage) };
+const failoverStack = new FailoverStack(app, 'KenilworthfordWebsiteFailover', {
+  config,
+  crossRegionReferences: true,
+  env: { region: 'eu-west-1' },
+  siteDirectory,
+  version,
+});
+
+const websiteStack = new WebsiteStack(app, 'KenilworthfordWebsite', {
+  apiEndpoint: config.apiEndpoint,
+  crossRegionReferences: true,
   domain: domain && certificateStack
     ? { ...domain, certificate: certificateStack.certificate }
     : undefined,
   env: { region: 'eu-west-2' },
+  failoverBucket: failoverStack.bucket,
   siteDirectory,
-  vapidPublicKey: configVapidPublicKey(stage),
+  vapidPublicKey: config.vapidPublicKey,
   version,
 });
+// The router only switches once the failover bucket has the release too
+websiteStack.addStackDependency(failoverStack);
 
 Tags.of(app).add('endor:ManagedBy', 'cdk');
 Tags.of(app).add('endor:Stage', stage);

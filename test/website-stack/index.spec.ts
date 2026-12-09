@@ -2,8 +2,9 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { App } from 'aws-cdk-lib';
 import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
-import { configScript, WebsiteStack } from '../../src/website-stack';
+import { configScript, FALLBACK_STATUS_CODES, WebsiteStack } from '../../src/website-stack';
 import { CertificateStack } from '../../src/website-stack/certificate-stack';
+import { FailoverStack } from '../../src/website-stack/failover-stack';
 
 const siteDirectory = join(__dirname, '..', 'fixtures', 'site');
 // The app's context, from cdk.json, which test apps don't read
@@ -250,6 +251,115 @@ describe('WebsiteStack without a domain', () => {
       DistributionConfig: Match.objectLike({ Aliases: Match.absent() }),
     });
     expect(template.findOutputs('SiteDomain')).toEqual({});
+  });
+});
+
+describe('WebsiteStack with a failover bucket', () => {
+  const app = new App({ context });
+  const failoverStack = new FailoverStack(app, 'failover', {
+    config: { apiEndpoint: 'https://api.example.com', vapidPublicKey: 'vapid-public-key' },
+    crossRegionReferences: true,
+    env: { region: 'eu-west-1' },
+    siteDirectory,
+    version: '1.2.3',
+  });
+  const stack = new WebsiteStack(app, 'website', {
+    apiEndpoint: 'https://api.example.com',
+    vapidPublicKey: 'vapid-public-key',
+    crossRegionReferences: true,
+    env: { region: 'eu-west-2' },
+    failoverBucket: failoverStack.bucket,
+    siteDirectory,
+    version: '1.2.3',
+  });
+  const template = Template.fromStack(stack);
+  const failover = Template.fromStack(failoverStack);
+  const distributionConfig = () => {
+    const [distribution] = Object.values(template.findResources('AWS::CloudFront::Distribution'));
+    return distribution.Properties.DistributionConfig;
+  };
+
+  test('that the failover bucket is private and kept if the stack is deleted', () => {
+    failover.hasResource('AWS::S3::Bucket', {
+      DeletionPolicy: 'Retain',
+      Properties: Match.objectLike({
+        PublicAccessBlockConfiguration: {
+          BlockPublicAcls: true,
+          BlockPublicPolicy: true,
+          IgnorePublicAcls: true,
+          RestrictPublicBuckets: true,
+        },
+      }),
+    });
+  });
+
+  test('that the failover bucket gets the same release, without pruning earlier ones', () => {
+    const deployments = Object.values(failover.findResources('Custom::CDKBucketDeployment'));
+    expect(deployments).toHaveLength(4);
+    for (const { Properties } of deployments) {
+      expect(Properties).toMatchObject({
+        DestinationBucketKeyPrefix: '1.2.3/',
+        Prune: false,
+        RetainOnDelete: true,
+      });
+    }
+    const cacheControls = deployments.map(({ Properties }) => Properties.SystemMetadata['cache-control']).sort();
+    expect(cacheControls).toEqual([
+      'no-cache',
+      'no-cache',
+      'public, max-age=300',
+      'public, max-age=31536000, immutable',
+    ]);
+  });
+
+  test('that only CloudFront distributions in the account can read the failover bucket', () => {
+    failover.hasResourceProperties('AWS::S3::BucketPolicy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: 's3:GetObject',
+            Effect: 'Allow',
+            Principal: { Service: 'cloudfront.amazonaws.com' },
+            Condition: {
+              ArnLike: {
+                'AWS:SourceArn': {
+                  'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, ':cloudfront::', { Ref: 'AWS::AccountId' }, ':distribution/*']],
+                },
+              },
+            },
+          }),
+        ]),
+      },
+    });
+  });
+
+  test('that the distribution falls back from the main bucket to the failover bucket', () => {
+    const config = distributionConfig();
+    const [mainOrigin, failoverOrigin] = config.Origins;
+    expect(mainOrigin.DomainName).toEqual({ 'Fn::GetAtt': [expect.stringMatching(/^sitebucket/), 'RegionalDomainName'] });
+    // Read from the failover stack's output, without custom resources
+    expect(JSON.stringify(failoverOrigin.DomainName)).toContain('"Fn::GetStackOutput":{"StackName":"failover","Region":"eu-west-1"');
+    expect(JSON.stringify(failoverOrigin.DomainName)).toContain('.s3.eu-west-1.');
+    expect(failoverOrigin.OriginAccessControlId).toBeDefined();
+
+    const [group] = config.OriginGroups.Items;
+    expect(group.Members.Items.map((member: { OriginId: string }) => member.OriginId))
+      .toEqual([mainOrigin.Id, failoverOrigin.Id]);
+    expect(group.FailoverCriteria.StatusCodes.Items).toEqual(FALLBACK_STATUS_CODES);
+    expect(config.DefaultCacheBehavior.TargetOriginId).toEqual(group.Id);
+  });
+
+  test('that the failover bucket\'s policy is expected, not warned about', () => {
+    Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+  });
+});
+
+describe('WebsiteStack without a failover bucket', () => {
+  test('that the distribution only has the main bucket', () => {
+    const template = synth();
+    template.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({ OriginGroups: Match.absent() }),
+    });
   });
 });
 
