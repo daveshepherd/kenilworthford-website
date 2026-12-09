@@ -1,5 +1,4 @@
-import { join } from 'path';
-import { Annotations, CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
+import { Annotations, CfnOutput, Stack, StackProps } from 'aws-cdk-lib';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   AllowedMethods,
@@ -14,16 +13,22 @@ import {
   ResponseHeadersPolicy,
   ViewerProtocolPolicy,
 } from 'aws-cdk-lib/aws-cloudfront';
-import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
-import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
-import {
-  BucketDeployment,
-  CacheControl,
-  ISource,
-  Source,
-} from 'aws-cdk-lib/aws-s3-deployment';
+import { OriginGroup, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import { Bucket, IBucket } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
+import { addReleaseBucket } from './release-bucket';
 import { versionRouterCode } from './version-router';
+
+export { CACHE_CONTROL, configScript } from './release-bucket';
+export type { RuntimeConfiguration } from './release-bucket';
+
+/**
+ * The status codes from the main bucket that send a request to the failover
+ * bucket. CloudFront also falls back when it can't connect, or times out. A
+ * missing file is a 403 from S3, as the distribution can't list the bucket,
+ * so a lost file or a broken bucket policy falls back too.
+ */
+export const FALLBACK_STATUS_CODES = [403, 404, 500, 502, 503, 504];
 
 export interface WebsiteStackProps extends StackProps {
   /** The release to upload and make active, such as 2.1.0. */
@@ -51,41 +56,13 @@ export interface WebsiteStackProps extends StackProps {
      */
     pendingMove?: boolean;
   };
-}
-
-/**
- * The release's config.js, which the pages load before their scripts. It's
- * written at deploy time, so the same build can be deployed to every stage.
- */
-export function configScript(config: RuntimeConfiguration): string {
-  const { apiEndpoint, vapidPublicKey } = config;
-  return `window.__runtime_configuration = ${JSON.stringify({ apiEndpoint, vapidPublicKey }, null, 2)};\n`;
-}
-
-/** What config.js gives the pages. */
-export interface RuntimeConfiguration {
-  /** The river-levels API, for the ford's status and chart, and web push subscriptions. */
-  apiEndpoint: string;
   /**
-   * The stage's VAPID public key, which browsers subscribe to web push with.
-   * Left out where the stage doesn't offer notifications.
+   * The failover stack's bucket, in another region, which the distribution
+   * falls back to when the main bucket fails. Without one, it only has the
+   * main bucket.
    */
-  vapidPublicKey?: string;
+  failoverBucket?: IBucket;
 }
-
-/** How long browsers and CloudFront cache each kind of file. */
-export const CACHE_CONTROL = {
-  // Hashed file names, so a file's content never changes
-  assets: [
-    CacheControl.setPublic(),
-    CacheControl.maxAge(Duration.days(365)),
-    CacheControl.fromString('immutable'),
-  ],
-  // Must be fetched every time, so a new release's service worker and
-  // manifest are picked up straight away
-  noCache: [CacheControl.noCache()],
-  pages: [CacheControl.setPublic(), CacheControl.maxAge(Duration.minutes(5))],
-};
 
 /**
  * The website: a private bucket holding a folder per release, and a
@@ -94,6 +71,10 @@ export const CACHE_CONTROL = {
  * Each deploy uploads its release's folder alongside the earlier ones, then
  * points the router at it. Earlier releases stay in the bucket, so they can be
  * previewed with ?version=x.y.z, and rolled back to by redeploying them.
+ *
+ * With a failover bucket, the distribution falls back to it when the main
+ * bucket fails. The app deploys the failover stack first, so the router only
+ * switches once both regions have the release.
  */
 export class WebsiteStack extends Stack {
   public readonly bucket: Bucket;
@@ -104,67 +85,12 @@ export class WebsiteStack extends Stack {
     const { version } = props;
     const servedDomain = props.domain && !props.domain.pendingMove ? props.domain.name : undefined;
 
-    this.bucket = new Bucket(this, 'site-bucket', {
-      blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
-      encryption: BucketEncryption.S3_MANAGED,
-      enforceSSL: true,
-      // Holds every release, which rollbacks and previews depend on
-      removalPolicy: RemovalPolicy.RETAIN,
+    const { bucket, deployments } = addReleaseBucket(this, {
+      version,
+      siteDirectory: props.siteDirectory,
+      config: { apiEndpoint: props.apiEndpoint, vapidPublicKey: props.vapidPublicKey },
     });
-
-    const releaseDirectory = join(props.siteDirectory, version);
-    const release = Source.asset(releaseDirectory);
-    const config = Source.data('config.js', configScript({
-      apiEndpoint: props.apiEndpoint,
-      vapidPublicKey: props.vapidPublicKey,
-    }));
-
-    // s3 sync sets one Cache-Control (and Content-Type) per deployment, so
-    // there's a deployment for each kind of file. They never prune, and keep
-    // their files if replaced, so earlier releases stay in the bucket.
-    const deploy = (
-      deploymentId: string,
-      options: {
-        sources: ISource[];
-        cacheControl: CacheControl[];
-        include?: string[];
-        exclude?: string[];
-        contentType?: string;
-      },
-    ) =>
-      new BucketDeployment(this, deploymentId, {
-        ...options,
-        destinationBucket: this.bucket,
-        destinationKeyPrefix: `${version}/`,
-        prune: false,
-        retainOnDelete: true,
-      });
-    const deployments = [
-      deploy('deploy-assets', {
-        sources: [release],
-        cacheControl: CACHE_CONTROL.assets,
-        exclude: ['*'],
-        include: ['assets/*'],
-      }),
-      deploy('deploy-service-worker', {
-        sources: [release],
-        cacheControl: CACHE_CONTROL.noCache,
-        exclude: ['*'],
-        include: ['sw.js'],
-      }),
-      deploy('deploy-manifest', {
-        sources: [release],
-        cacheControl: CACHE_CONTROL.noCache,
-        contentType: 'application/manifest+json',
-        exclude: ['*'],
-        include: ['manifest.webmanifest'],
-      }),
-      deploy('deploy-pages', {
-        sources: [release, config],
-        cacheControl: CACHE_CONTROL.pages,
-        exclude: ['assets/*', 'sw.js', 'manifest.webmanifest'],
-      }),
-    ];
+    this.bucket = bucket;
 
     const versionRouter = new Function(this, 'version-router', {
       code: FunctionCode.fromInline(versionRouterCode(version)),
@@ -191,7 +117,7 @@ export class WebsiteStack extends Stack {
             function: versionRouter,
           },
         ],
-        origin: S3BucketOrigin.withOriginAccessControl(this.bucket),
+        origin: this.origin(props.failoverBucket),
         responseHeadersPolicy: ResponseHeadersPolicy.SECURITY_HEADERS,
         viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       },
@@ -199,6 +125,12 @@ export class WebsiteStack extends Stack {
       // North America and Europe, which covers a UK site's visitors
       priceClass: PriceClass.PRICE_CLASS_100,
     });
+    if (props.failoverBucket) {
+      Annotations.of(this).acknowledgeWarning(
+        '@aws-cdk/aws-cloudfront-origins:updateImportedBucketPolicyOac',
+        'The failover stack gives the account\'s distributions read access to its bucket',
+      );
+    }
     if (props.domain?.pendingMove) {
       Annotations.of(this.distribution).acknowledgeWarning(
         '@aws-cdk/aws-cloudfront:emptyDomainNames',
@@ -217,5 +149,28 @@ export class WebsiteStack extends Stack {
     if (servedDomain) {
       new CfnOutput(this, 'SiteDomain', { value: servedDomain });
     }
+  }
+
+  /**
+   * The main bucket, or, with a failover bucket, an origin group that falls
+   * back to it.
+   */
+  private origin(failoverBucket?: IBucket) {
+    const main = S3BucketOrigin.withOriginAccessControl(this.bucket);
+    if (!failoverBucket) {
+      return main;
+    }
+    // Imported, so the origin doesn't add the distribution to the bucket's
+    // policy, which would make the failover stack depend on this one. The
+    // failover stack's own policy lets the distribution read it.
+    const failover = Bucket.fromBucketAttributes(this, 'failover-bucket', {
+      bucketName: failoverBucket.bucketName,
+      region: failoverBucket.env.region,
+    });
+    return new OriginGroup({
+      primaryOrigin: main,
+      fallbackOrigin: S3BucketOrigin.withOriginAccessControl(failover),
+      fallbackStatusCodes: FALLBACK_STATUS_CODES,
+    });
   }
 }

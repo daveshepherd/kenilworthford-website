@@ -3,7 +3,10 @@
 This page describes what the CDK app deploys, how a release reaches the site, how it's tested and how to roll back. The source of truth is the code in [`src/`](../src). If you change the infrastructure, update this page in the same PR.
 
 - **App entry point:** [`src/main.ts`](../src/main.ts)
-- **Stacks:** `KenilworthfordWebsite` ([`WebsiteStack`](../src/website-stack/index.ts)), in `eu-west-2`, and, for a stage with a domain, `KenilworthfordWebsiteCertificate` ([`CertificateStack`](../src/website-stack/certificate-stack.ts)), in `us-east-1`
+- **Stacks:**
+  - `KenilworthfordWebsite` ([`WebsiteStack`](../src/website-stack/index.ts)), in `eu-west-2`
+  - `KenilworthfordWebsiteFailover` ([`FailoverStack`](../src/website-stack/failover-stack.ts)), in `eu-west-1`: a copy of the site's bucket, which the distribution falls back to
+  - for a stage with a domain, `KenilworthfordWebsiteCertificate` ([`CertificateStack`](../src/website-stack/certificate-stack.ts)), in `us-east-1`
 - **Environments:** `development` and `production`, deployed by GitHub Actions to the River Levels Dev (397002077817) and River Levels Prod (851725533908) accounts, alongside the river-levels API
 
 ## Architecture
@@ -20,13 +23,21 @@ flowchart LR
     deploy["BucketDeployments<br/>deploy-assets · deploy-service-worker<br/>deploy-manifest · deploy-pages"]
   end
 
+  subgraph failover["AWS · KenilworthfordWebsiteFailover stack · eu-west-1"]
+    direction LR
+    failoverBucket[("S3 site-bucket (private)<br/>same release folders")]
+    failoverDeploy["BucketDeployments<br/>(the same four)"]
+  end
+
   api["river-levels API<br/>api.kenilworthford.com"]
 
   viewer -- "GET /chart.html" --> cdn
   cdn --> router
   router -- "/2.1.0/chart.html" --> cdn
-  cdn -- "origin access control" --> bucket
+  cdn -- "origin group: primary" --> bucket
+  cdn -. "fallback on 403, 404, 5xx<br/>or no connection" .-> failoverBucket
   deploy -- "upload release folder" --> bucket
+  failoverDeploy -- "upload release folder" --> failoverBucket
   viewer -- "GET /status, /chart<br/>POST, DELETE /push/subscriptions<br/>(apiEndpoint from config.js)" --> api
 ```
 
@@ -35,10 +46,22 @@ flowchart LR
 | S3 bucket | `site-bucket` | Private, S3-managed encryption, SSL only. Retained if the stack is deleted, as it holds every release. |
 | Bucket deployments | `deploy-assets`, `deploy-service-worker`, `deploy-manifest`, `deploy-pages` | Upload the release to `<version>/`, one per Cache-Control setting (below). They never prune and keep their files when replaced, so earlier releases stay. |
 | CloudFront Function | `version-router` | Rewrites each request to the active release's folder ([`version-router.ts`](../src/website-stack/version-router.ts)). Depends on every deployment, so it only switches once the release is uploaded. |
-| CloudFront distribution | `distribution` | Origin access control to the bucket, `CachingOptimized`, managed security headers, HTTP/2 and 3, `PriceClass_100`, HTTPS redirect. Serves the stage's domain, if it has one. |
+| CloudFront distribution | `distribution` | An origin group: the bucket, falling back to the failover bucket (below). Origin access control to each, `CachingOptimized`, managed security headers, HTTP/2 and 3, `PriceClass_100`, HTTPS redirect. Serves the stage's domain, if it has one. |
+| Failover S3 bucket | `site-bucket` (failover stack) | In eu-west-1. Set up like the main bucket, and gets the same four deployments. Retained if the stack is deleted. |
 | ACM certificate | `certificate` (certificate stack) | The stage's domain, validated by DNS. In us-east-1, as CloudFront requires. |
 
-Outputs: `DistributionDomainName`, `DistributionId`, `BucketName`, `Version`, and `SiteDomain` for a stage with a domain.
+Outputs: `DistributionDomainName`, `DistributionId`, `BucketName`, `Version`, and `SiteDomain` for a stage with a domain. The failover stack outputs its `BucketName`.
+
+### Regional failover
+
+The distribution's origin is an origin group. Requests go to the eu-west-2 bucket, and to the eu-west-1 bucket when the first can't be reached, times out, or answers 403, 404, 500, 502, 503 or 504 (`FALLBACK_STATUS_CODES` in [`src/website-stack/index.ts`](../src/website-stack/index.ts)). A missing file is a 403 from S3, as the distribution can't list the bucket, so a lost file or a broken bucket policy falls back too. A wrong URL costs one extra request to the failover bucket, and still returns its 403.
+
+- **Same files in both:** both stacks add their bucket and deployments with `addReleaseBucket()` ([`release-bucket.ts`](../src/website-stack/release-bucket.ts)). The website stack depends on the failover stack, so `cdk deploy --all` uploads the release to eu-west-1 first, and the router only switches once both buckets have it. If the failover stack's deploy fails, the website stack isn't deployed, and the previous release stays live.
+- **Reading the failover bucket:** the website stack reads the failover bucket's name from the failover stack's output (a weak cross-region reference, like the certificate's), and imports it. Naming the distribution in the failover bucket's policy would make each stack depend on the other, so the policy lets any CloudFront distribution in the account read it, with an `ArnLike` condition on `arn:aws:cloudfront::<account>:distribution/*`. The site's files are public anyway. The main bucket's policy names the distribution.
+- **Older releases:** only releases deployed since the failover stack was added are in the failover bucket. Rolling back by re-running an old release's deploy job uploads it to both. `?version=` previews of older releases only work from the main bucket.
+- **Bootstrapping:** both river-levels accounts are CDK-bootstrapped in eu-west-1 by endor-infrastructure (`accounts/river-levels-{dev,prod}/cdk_bootstrap.tf`), and the deploy roles can assume the bootstrap roles in any region.
+
+To check the failover on development, add a statement to the main bucket's policy that denies `cloudfront.amazonaws.com` `s3:GetObject`, check that `dev.kenilworthford.com` still loads, then remove the statement.
 
 ### Domains
 
@@ -130,7 +153,7 @@ The deploy roles, `github/kenilworthford-website-provisioning`, are in endor-inf
 | Test | Where | Catches |
 | --- | --- | --- |
 | Version router | [`test/website-stack/version-router.spec.ts`](../test/website-stack/version-router.spec.ts) | Runs the generated function code: routing, passthrough of versioned paths, preview validation |
-| Stack | [`test/website-stack/index.spec.ts`](../test/website-stack/index.spec.ts) | Private bucket, OAC, version folder, no pruning, Cache-Control per file type, router depends on every deployment |
+| Stack | [`test/website-stack/index.spec.ts`](../test/website-stack/index.spec.ts) | Private bucket, OAC, version folder, no pruning, Cache-Control per file type, router depends on every deployment, the failover bucket gets the same release and only CloudFront can read it, the origin group falls back to it on the right status codes |
 | Site build | [`test/site/build-output.spec.ts`](../test/site/build-output.spec.ts) | Every file the pages, manifest and service worker refer to is in the release, nothing refers to another release, the offline page is precached and only shown when the network fails, the service worker imports the push handlers, the manifest's screenshots are the sizes it gives |
 | Browser | [`test/browser/`](../test/browser) | Runs the site build in Chromium (Playwright), served by a local server that runs the real version router and serves canned API responses: the home page shows the API's status, every page loads once the service worker controls it, offline it serves visited pages from the cache and the offline page for the rest, "Notify me" sends the subscription to the API and deletes it (with a fake `PushManager`), the home page and chart show the API's last cached responses when it's slow or down, a push refreshes the cached status, the home page fetches the status every 15 minutes while visible and when shown again but not while hidden, the page and a push set the app badge while the ford is flooded, every page follows the system's light or dark mode, and nothing scrolls sideways on a 320px screen |
 | Smoke test checks | [`test/smoke-test/checks.spec.ts`](../test/smoke-test/checks.spec.ts) | The post-deploy checks themselves, against a fake site |
@@ -158,8 +181,6 @@ npx projen build         # site build, synth, tests, lint
 
 Deploying from a laptop (`npx projen deploy`) needs credentials for a river-levels account, and deploys `0.0.0` unless `VERSION` is set and built.
 
-## Still to do
-
-1. **Regional redundancy**, like the API: a second bucket in another region, with an origin group.
+## Earlier setup
 
 The old setup in the management account is retired. Its 1.x releases are kept, private, in `prod-kenilworthford-website-eu-west-2-238573916854` (endor-infrastructure `applications/prod-kenilworthford`). The endor-infrastructure roots still hold the hosted zones and their records.
