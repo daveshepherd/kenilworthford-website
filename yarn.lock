@@ -2028,10 +2028,10 @@
   resolved "https://registry.yarnpkg.com/@isaacs/cliui/-/cliui-9.0.0.tgz#4d0a3f127058043bf2e7ee169eaf30ed901302f3"
   integrity sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==
 
-"@isaacs/nonrecursive-glob-match@^1.1.11":
-  version "1.1.11"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.11.tgz#98ba7612e91c0ec9abb1384616ee2e8db5849543"
-  integrity sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==
+"@isaacs/nonrecursive-glob-match@^1.1.13":
+  version "1.1.13"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz#ad11b1bca9c5c8b7d7e452258bf4be15a8f50f43"
+  integrity sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==
 
 "@istanbuljs/load-nyc-config@^1.0.0":
   version "1.1.0"
@@ -6657,9 +6657,9 @@ lru-cache@^10.2.0:
   integrity sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==
 
 lru-cache@^11.0.0:
-  version "11.6.6"
-  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.6.6.tgz#b23a420b6a7ec7ab2223fc4ac8ae9a11f0ecaf9a"
-  integrity sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==
+  version "11.6.8"
+  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-11.6.8.tgz#5f6330a8b417537b1a00a002371a5b179ff2e11c"
+  integrity sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==
 
 lru-cache@^5.1.1:
   version "5.1.1"
@@ -6785,11 +6785,11 @@ minimatch@^10.1.1, minimatch@^10.2.2:
     brace-expansion "^5.0.8"
 
 minimatch@^11.0.1, minimatch@^11.0.12:
-  version "11.0.23"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.23.tgz#3bb06c1fdfa9314d39e85d6a004c039286c94339"
-  integrity sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==
+  version "11.0.27"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.27.tgz#c7c1fc72b56474127b5fb64683ef9ec6e4777c13"
+  integrity sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.11"
+    "@isaacs/nonrecursive-glob-match" "^1.1.13"
     brace-expansion "^5.1.6"
 
 minimatch@^3.0.4, minimatch@^3.1.2, minimatch@^3.1.5:
@@ -7343,10 +7343,10 @@ pretty-format@30.5.1, pretty-format@^30.0.0:
     "@jest/schemas" "30.5.0"
     ansi-styles "^5.2.0"
 
-projen-modules@^5.8.39:
-  version "5.8.39"
-  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.39.tgz#f86146da286bad06a3203279ac809f155bc13a0f"
-  integrity sha512-a678enIZxkMXiQhHI5yjKnS3SVNXxbJzfETcbe1rP8YPt4Cj3SMavcSPgA34lKd+/GG1i8JWQBRVzXgW27kB0Q==
+projen-modules@^5.8.40:
+  version "5.8.40"
+  resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.40.tgz#f4d85755d10a1f86495571bfa48f1aeb65571694"
+  integrity sha512-IjS56nC/5RrmCYQCNX0j/DRhMUmy6RKOocysVJzHNEvKk9siSooahQ2f9yTld3/iEKrfraMI7cQUj6TlhZe8Zw==
 
 projen@^0.105.46:
   version "0.105.46"
@@ -8563,10 +8563,10 @@ webpack-sources@^3.8.0:
   resolved "https://registry.yarnpkg.com/webpack-sources/-/webpack-sources-3.8.1.tgz#7cf75ecf24983e53725398acdf6ddfe7fa89af81"
   integrity sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==
 
-webpack@^5.114.3:
-  version "5.114.3"
-  resolved "https://registry.yarnpkg.com/webpack/-/webpack-5.114.3.tgz#4d474aebfd819efc77b3d707b317b13f5261c9c3"
-  integrity sha512-ydyrUjY9m0h30gKmcOnVf92RpOWejh+e+t81HrPlTIKgRNsh3pxr2HKTaq0aNQkVjakHYpLxL2KwvH27V2fNhQ==
+webpack@^5.114.4:
+  version "5.114.4"
+  resolved "https://registry.yarnpkg.com/webpack/-/webpack-5.114.4.tgz#713d158dbc70e0bd4baa9fa1ccd1e344b546f863"
+  integrity sha512-GxrIRtYblZdYnP29h0N/WMG10+2E4vqrsEJV60VPKFitXF4xfUlFF4I9KZviOe1YzNHrIME4Q2N8tIfcCAWw4g==
   dependencies:
     "@types/estree" "^1.0.8"
     "@types/json-schema" "^7.0.15"
