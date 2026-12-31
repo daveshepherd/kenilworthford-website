@@ -3711,9 +3711,9 @@ available-typed-arrays@^1.0.7:
     possible-typed-array-names "^1.0.0"
 
 aws-cdk-lib@^2.272.0:
-  version "2.280.0"
-  resolved "https://registry.yarnpkg.com/aws-cdk-lib/-/aws-cdk-lib-2.280.0.tgz#f2e3504fa249238a75ae45a4d080e22d565cd0f0"
-  integrity sha512-FYwqoJNjjRm3s9NWFauF0AtbDKzhR540waQCAP7V8nxIsKeVIOZt8DY0bNbIlysqVoJTZON/VKzLjeIkkzDaVg==
+  version "2.280.1"
+  resolved "https://registry.yarnpkg.com/aws-cdk-lib/-/aws-cdk-lib-2.280.1.tgz#f4ad157eb1b3c11fb9a4217506209e4dbf12199f"
+  integrity sha512-BLhuR9WWnO7UwUA3ZaXZIbaEs6kAbSPL1idPMY3GXSR67dFn4ayal6OJdKNm4vbzNGX7RoFQUjQbSmm51Flkpg==
   dependencies:
     "@aws-cdk/asset-awscli-v1" "2.2.298"
     "@aws-cdk/asset-node-proxy-agent-v6" "^2.1.3"
@@ -4599,9 +4599,9 @@ ejs@^3.1.10:
     jake "^10.8.5"
 
 electron-to-chromium@^1.5.513:
-  version "1.5.516"
-  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.516.tgz#276642173fa6471ce26359c0ba4c95d0d3cf1fea"
-  integrity sha512-qcVQGedSRCTGwKH73iaJeqt8zolKv69/exvw/V3bQrXvsMdlHtN39bQyXd9VbiqnItnpdrpB4Bod6+YSJHIRXg==
+  version "1.5.517"
+  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.517.tgz#07baf337dccb7122cd03bd8a2b880550b5b6038c"
+  integrity sha512-xLabu7/GolFWpERFLb/RNIVTAsOEmMfWHcCwFnv0I5yqs9O5FMpMxrmSiceqan+qmqLP9JxM9BLVB0TCzVGAqw==
 
 emittery@^0.13.1:
   version "0.13.1"
@@ -7350,10 +7350,10 @@ projen-modules@^5.8.44:
   resolved "https://registry.yarnpkg.com/projen-modules/-/projen-modules-5.8.44.tgz#6eb8e3675e82a2fdb2a030aec5868ed387177ce6"
   integrity sha512-ZlUI3f96byz4PLaoz5Kri9id/4hWDJnB9uyx8O2g8NQ4ABtKMObw3sVnAfnp4XRfp6QroXeHKq6ODMIc4ibGRQ==
 
-projen@^0.105.49:
-  version "0.105.49"
-  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.49.tgz#7bd523f3cad0405016cba8a343b1f206dbbdfe36"
-  integrity sha512-v/gcQGSxia6kOiCqw5wDXzMM2g7q6LQWvqIitcXViFoxnI0sOqveoOwB6CBX7J45UgBfGq5Mf1GDt5Y20C98Sg==
+projen@^0.105.50:
+  version "0.105.50"
+  resolved "https://registry.yarnpkg.com/projen/-/projen-0.105.50.tgz#775d52762f2bab953bfa6b8d3c210c3196594512"
+  integrity sha512-stgclZBtBCEP/HMYQDecyvkyZGUBiM/MKXJmTTktT7tidjn0d/Tk+oktGg4Fmk7BWqIjIKIdk5Lz7Bam3Q/vmQ==
   dependencies:
     "@iarna/toml" "^2.2.5"
     case "^1.6.3"
